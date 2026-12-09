@@ -2,161 +2,163 @@
 
 import type { TaktVerdict } from "@/lib/taktEngine";
 
-interface SimplexDiagramProps {
-  verdict: TaktVerdict;
-}
-
-export function SimplexDiagram({ verdict }: SimplexDiagramProps) {
-  const isHac = verdict === "SIMPLEX_HAC" || verdict === "BLOCKED";
+export function SimplexDiagram({ verdict }: { verdict: TaktVerdict }) {
+  const isAuthorized = verdict === "AUTHORIZED";
   const isProjected = verdict === "PROJECTED";
-  const activeColor = isHac ? "#EF4444" : isProjected ? "#F59E0B" : "#10B981";
+  const isHac = verdict === "SIMPLEX_HAC" || verdict === "BLOCKED";
 
   return (
-    <div className="panel p-4">
-      <div className="mb-2 flex items-center justify-between">
-        <span className="font-mono text-[11px] uppercase tracking-wider text-[#8B95A7]">
-          Simplex Switch Architecture (Sha 2001 + Or 2026)
-        </span>
+    <div className="rounded-[28px] border border-[#333336] bg-[#161617] p-6 sm:p-8">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
+        <div>
+          <div className="font-mono text-[11px] uppercase tracking-wider text-[#86868b]">
+            Lui Sha Simplex Switch + Safe-Set Projection
+          </div>
+          <div className="mt-1 text-base font-semibold text-[#f5f5f7]">
+            Microkernel Execution Path (arXiv:2606.00090)
+          </div>
+        </div>
         <span
-          className="rounded px-2 py-0.5 font-mono text-[11px] font-semibold"
-          style={{
-            color: activeColor,
-            backgroundColor: `${activeColor}18`,
-            border: `1px solid ${activeColor}66`,
-          }}
+          className={`rounded-[980px] border px-3 py-1 font-mono text-xs font-semibold ${
+            isAuthorized
+              ? "border-[#00d959]/40 bg-[#00d959]/10 text-[#00d959]"
+              : isProjected
+              ? "border-[#f59e0b]/40 bg-[#f59e0b]/10 text-[#f59e0b]"
+              : "border-[#ef4444]/40 bg-[#ef4444]/10 text-[#ef4444]"
+          }`}
         >
-          ACTIVE PATH: {verdict}
+          ACTIVE: {verdict}
         </span>
       </div>
 
       <svg
-        viewBox="0 0 640 230"
-        className="h-auto w-full"
+        viewBox="0 0 760 220"
+        className="w-full"
         role="img"
-        aria-label="Simplex architecture switch diagram routing between Complex INT8 Subsystem and High-Assurance Safety Subsystem"
+        aria-label={`Simplex execution diagram showing verdict ${verdict}`}
       >
-        {/* Outer feedback loop */}
-        <path
-          d="M 590 120 L 615 120 L 615 18 L 115 18 L 115 48"
-          fill="none"
-          stroke="#222833"
+        <defs>
+          <marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,1 L7,4 L0,7 Z" fill="#2997ff" />
+          </marker>
+          <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,1 L7,4 L0,7 Z" fill="#00d959" />
+          </marker>
+          <marker id="arrowAmber" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,1 L7,4 L0,7 Z" fill="#f59e0b" />
+          </marker>
+          <marker id="arrowRed" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,1 L7,4 L0,7 Z" fill="#ef4444" />
+          </marker>
+        </defs>
+
+        {/* Client Node */}
+        <rect x="16" y="72" width="136" height="76" rx="16" fill="#000000" stroke="#333336" strokeWidth="1.5" />
+        <text x="84" y="104" textAnchor="middle" fill="#f5f5f7" fontSize="13" fontWeight="600">
+          Client App
+        </text>
+        <text x="84" y="124" textAnchor="middle" fill="#86868b" fontSize="10" fontFamily="monospace">
+          MsgSend + SHM
+        </text>
+
+        {/* HPC INT8 Inference */}
+        <rect
+          x="196"
+          y="22"
+          width="174"
+          height="66"
+          rx="16"
+          fill="#000000"
+          stroke={isAuthorized ? "#00d959" : "#2997ff"}
+          strokeWidth={isAuthorized ? "2" : "1.5"}
+        />
+        <text x="283" y="50" textAnchor="middle" fill="#f5f5f7" fontSize="13" fontWeight="600">
+          HPC INT8 Model
+        </text>
+        <text x="283" y="68" textAnchor="middle" fill="#67e8f9" fontSize="10" fontFamily="monospace">
+          AVX2 / SSE4.1 Static
+        </text>
+
+        {/* HAC Baseline */}
+        <rect
+          x="196"
+          y="132"
+          width="174"
+          height="66"
+          rx="16"
+          fill="#000000"
+          stroke={isHac ? "#ef4444" : "#333336"}
+          strokeWidth={isHac ? "2" : "1.5"}
+        />
+        <text x="283" y="160" textAnchor="middle" fill="#f5f5f7" fontSize="13" fontWeight="600">
+          Simplex HAC Base
+        </text>
+        <text x="283" y="178" textAnchor="middle" fill="#86868b" fontSize="10" fontFamily="monospace">
+          Deterministic Safe Cmd
+        </text>
+
+        {/* Guardrail + Safe-Set Projection */}
+        <rect
+          x="422"
+          y="58"
+          width="176"
+          height="104"
+          rx="18"
+          fill="#000000"
+          stroke={isProjected ? "#f59e0b" : isHac ? "#ef4444" : "#00d959"}
           strokeWidth="2"
         />
+        <text x="510" y="92" textAnchor="middle" fill="#f5f5f7" fontSize="13" fontWeight="600">
+          Guardrail Switch
+        </text>
+        <text x="510" y="112" textAnchor="middle" fill="#86868b" fontSize="10" fontFamily="monospace">
+          G_rob(a_t) + Epoch ACL
+        </text>
+        <text
+          x="510"
+          y="136"
+          textAnchor="middle"
+          fill={isAuthorized ? "#00d959" : isProjected ? "#f59e0b" : "#ef4444"}
+          fontSize="11"
+          fontFamily="monospace"
+          fontWeight="600"
+        >
+          {isAuthorized ? "PASS HPC" : isProjected ? "PROJECT SAFE SET" : "ATOMIC HAC"}
+        </text>
+
+        {/* Actuator Output */}
+        <rect x="642" y="72" width="102" height="76" rx="16" fill="#000000" stroke="#333336" strokeWidth="1.5" />
+        <text x="693" y="104" textAnchor="middle" fill="#f5f5f7" fontSize="13" fontWeight="600">
+          Actuator
+        </text>
+        <text x="693" y="124" textAnchor="middle" fill="#00d959" fontSize="10" fontFamily="monospace">
+          slog2 Audit
+        </text>
+
+        {/* Paths */}
+        <path d="M152 96 L194 58" stroke="#2997ff" strokeWidth="1.75" fill="none" markerEnd="url(#arrowBlue)" />
+        <path d="M152 124 L194 162" stroke="#6e6e73" strokeWidth="1.5" strokeDasharray="4 4" fill="none" />
         <path
-          d="M 615 120 L 615 212 L 115 212 L 115 186"
+          d="M370 55 L420 90"
+          stroke={isProjected ? "#f59e0b" : isAuthorized ? "#00d959" : "#6e6e73"}
+          strokeWidth={isAuthorized || isProjected ? "2" : "1.5"}
           fill="none"
-          stroke="#222833"
-          strokeWidth="2"
+          markerEnd={isProjected ? "url(#arrowAmber)" : "url(#arrowGreen)"}
         />
         <path
-          d="M 615 58 L 368 58"
+          d="M370 165 L420 130"
+          stroke={isHac ? "#ef4444" : "#6e6e73"}
+          strokeWidth={isHac ? "2.2" : "1.5"}
           fill="none"
-          stroke="#06B6D4"
-          strokeWidth="1.5"
-          strokeDasharray="4 3"
+          markerEnd={isHac ? "url(#arrowRed)" : undefined}
         />
-        <text x="530" y="138" fill="#8B95A7" fontSize="10" fontFamily="monospace">
-          Sensor Epoch
-        </text>
-
-        {/* Isolation box (/dev/takt0) */}
-        <rect
-          x="18"
-          y="36"
-          width="202"
-          height="162"
-          rx="4"
-          fill="#0C1016"
-          stroke="#222833"
-          strokeDasharray="5 3"
+        <path
+          d="M598 110 L640 110"
+          stroke={isAuthorized ? "#00d959" : isProjected ? "#f59e0b" : "#ef4444"}
+          strokeWidth="2.2"
+          fill="none"
+          markerEnd={isAuthorized ? "url(#arrowGreen)" : isProjected ? "url(#arrowAmber)" : "url(#arrowRed)"}
         />
-        <text x="28" y="50" fill="#06B6D4" fontSize="10" fontFamily="monospace">
-          /dev/takt0 (mlockall static)
-        </text>
-
-        {/* Safety Subsystem (HAC) */}
-        <rect
-          x="32"
-          y="60"
-          width="174"
-          height="52"
-          rx="4"
-          fill={isHac ? "#2A1215" : "#11151B"}
-          stroke={isHac ? "#EF4444" : "#222833"}
-          strokeWidth={isHac ? "2" : "1"}
-        />
-        <text x="44" y="82" fill="#E8EDF5" fontSize="11" fontWeight="600" fontFamily="monospace">
-          Safety Subsystem (HAC)
-        </text>
-        <text x="44" y="99" fill="#8B95A7" fontSize="10" fontFamily="monospace">
-          Deterministic Safe Baseline
-        </text>
-
-        {/* Complex Subsystem (INT8 ONNX Engine) */}
-        <rect
-          x="32"
-          y="130"
-          width="174"
-          height="54"
-          rx="4"
-          fill={!isHac ? "#0D1F1A" : "#11151B"}
-          stroke={!isHac ? activeColor : "#222833"}
-          strokeWidth={!isHac ? "2" : "1"}
-        />
-        <text x="44" y="152" fill="#E8EDF5" fontSize="11" fontWeight="600" fontFamily="monospace">
-          Complex Subsystem (HPC)
-        </text>
-        <text x="44" y="169" fill="#8B95A7" fontSize="10" fontFamily="monospace">
-          INT8 .takt Engine (AVX2)
-        </text>
-
-        {/* Decision Logic (Guardrail + AMC + Deadline) */}
-        <rect
-          x="248"
-          y="32"
-          width="148"
-          height="56"
-          rx="4"
-          fill="#11151B"
-          stroke="#06B6D4"
-          strokeWidth="1.5"
-        />
-        <text x="260" y="53" fill="#E8EDF5" fontSize="11" fontWeight="600" fontFamily="monospace">
-          Decision Logic
-        </text>
-        <text x="260" y="70" fill="#06B6D4" fontSize="10" fontFamily="monospace">
-          G_rob + Pi_safe + AMC
-        </text>
-        <line x1="322" y1="88" x2="322" y2="108" stroke="#06B6D4" strokeWidth="2" />
-
-        {/* Switch node */}
-        <line x1="206" y1="86" x2="294" y2="86" stroke={isHac ? "#EF4444" : "#334155"} strokeWidth="2" />
-        <line x1="206" y1="156" x2="294" y2="156" stroke={!isHac ? activeColor : "#334155"} strokeWidth="2" />
-
-        <circle cx="322" cy="120" r="18" fill="#11151B" stroke={activeColor} strokeWidth="2" />
-        {/* Switch lever */}
-        <line
-          x1="322"
-          y1="120"
-          x2="294"
-          y2={isHac ? "86" : "156"}
-          stroke={activeColor}
-          strokeWidth="3"
-        />
-
-        {/* Actuator Command -> Plant */}
-        <line x1="340" y1="120" x2="458" y2="120" stroke={activeColor} strokeWidth="2.5" />
-        <text x="352" y="112" fill={activeColor} fontSize="10" fontFamily="monospace">
-          Authorized Cmd
-        </text>
-
-        <rect x="460" y="96" width="130" height="48" rx="4" fill="#11151B" stroke="#222833" strokeWidth="1.5" />
-        <text x="488" y="117" fill="#E8EDF5" fontSize="11" fontWeight="600" fontFamily="monospace">
-          Physical Plant
-        </text>
-        <text x="480" y="133" fill="#8B95A7" fontSize="10" fontFamily="monospace">
-          Actuators / Drive
-        </text>
       </svg>
     </div>
   );

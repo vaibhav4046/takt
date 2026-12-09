@@ -3,54 +3,83 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const NAV_ITEMS = [
-  { href: "/", label: "Telemetry Propagator" },
-  { href: "/console", label: "Operator Console & Guardrail Lab" },
-  { href: "/paper", label: "Technical Whitepaper" },
-  { href: "/codelab", label: "QNX 8.0 Codelab" },
+const NAV_LINKS = [
+  { href: "/", label: "Overview" },
+  { href: "/console", label: "Guardrail Lab" },
+  { href: "/paper", label: "Whitepaper" },
+  { href: "/codelab", label: "Codelab" },
 ];
 
 export function NavBar() {
   const pathname = usePathname();
-  return (
-    <header className="sticky top-0 z-40 border-b border-[#222833] bg-[#090B0E]/95 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <Link href="/" className="flex items-center gap-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded border border-[#06B6D4]/50 bg-[#11151B] font-mono text-xs font-bold text-[#06B6D4]">
-            T0
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-sm font-semibold tracking-wider text-[#E8EDF5]">
-                TAKT
-              </span>
-              <span className="rounded border border-[#222833] bg-[#11151B] px-1.5 py-0.5 font-mono text-[11px] text-[#06B6D4]">
-                /dev/takt0
-              </span>
-            </div>
-            <p className="text-[11px] text-[#8B95A7]">
-              QNX OS 8.0 Deterministic AI &amp; Runtime Action Guardrails
-            </p>
-          </div>
-        </Link>
 
-        <nav className="flex flex-wrap items-center gap-1" aria-label="Primary">
-          {NAV_ITEMS.map((item) => {
-            const active = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`takt-transition rounded px-3 py-1.5 font-mono text-xs ${
-                  active
-                    ? "border border-[#06B6D4]/60 bg-[#161B23] text-[#E8EDF5]"
-                    : "border border-transparent text-[#8B95A7] hover:border-[#222833] hover:text-[#E8EDF5]"
-                }`}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
+  return (
+    <header className="w-full bg-black text-[#f5f5f7]">
+      {/* Restrained 44px global strip */}
+      <div className="mx-auto flex h-[44px] max-w-[1024px] items-center justify-between px-5 text-xs text-[#86868b]">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 font-medium text-[#f5f5f7] transition-colors hover:text-white"
+        >
+          <span className="h-2 w-2 rounded-full bg-[#00d959]" aria-hidden="true" />
+          <span>Takt for QNX 8.0</span>
+        </Link>
+        <div className="flex items-center gap-5 font-mono text-[11px]">
+          <span className="hidden sm:inline text-[#86868b]">x86_64 + aarch64le</span>
+          <a
+            href="https://github.com/vaibhav4046/takt"
+            target="_blank"
+            rel="noreferrer"
+            className="text-[#2997ff] hover:underline"
+          >
+            GitHub
+          </a>
+        </div>
+      </div>
+
+      {/* Floating sticky Local glass bar */}
+      <div className="sticky top-3 z-40 px-4 pb-2">
+        <nav
+          aria-label="Primary Takt navigation"
+          className="local-glass mx-auto flex h-[52px] max-w-[1024px] items-center justify-between px-4 sm:px-5"
+        >
+          <Link
+            href="/"
+            className="flex items-baseline gap-2 whitespace-nowrap text-[#f5f5f7] hover:text-white"
+          >
+            <span className="text-[19px] font-semibold tracking-[-0.01em]">Takt</span>
+            <span className="hidden font-mono text-xs text-[#86868b] sm:inline">/dev/takt0</span>
+          </Link>
+
+          <div className="flex items-center gap-3 sm:gap-6">
+            <ul className="flex items-center gap-3 sm:gap-5">
+              {NAV_LINKS.map((item) => {
+                const active = pathname === item.href;
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      className={`text-xs sm:text-[13px] transition-colors ${
+                        active
+                          ? "font-medium text-white"
+                          : "text-[#86868b] hover:text-[#f5f5f7]"
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <Link
+              href="/console"
+              className="inline-flex h-[32px] items-center justify-center whitespace-nowrap rounded-[980px] bg-[#0071e3] px-3.5 text-xs font-normal text-white transition-colors hover:bg-[#0076df] active:bg-[#006edb]"
+            >
+              Launch Lab
+            </Link>
+          </div>
         </nav>
       </div>
     </header>
