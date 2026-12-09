@@ -493,6 +493,95 @@ export default function TelemetryPropagatorPage() {
         </div>
       </section>
 
+      {/* 7-Proof Live QNX OS 8.0 QEMU Matrix */}
+      <section className="panel p-5">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#06B6D4]">
+              7-Proof Live QNX OS 8.0 QEMU Verification Matrix
+            </h2>
+            <p className="mt-0.5 text-xs text-[#8B95A7]">
+              {VERIFIED_HOST_EVIDENCE.environment} · {VERIFIED_HOST_EVIDENCE.qnxUname} · Zero QNX-vs-Linux Comparisons
+            </p>
+          </div>
+          <span className="rounded border border-[#10B981]/60 bg-[#10B981]/10 px-2.5 py-1 font-mono text-[11px] font-semibold text-[#10B981]">
+            7/7 LIVE PROOFS VERIFIED
+          </span>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse font-mono text-xs">
+            <thead>
+              <tr className="border-b border-[#222833] text-left text-[11px] text-[#8B95A7]">
+                <th className="py-2 pr-3">Proof</th>
+                <th className="py-2 pr-3">Verification Target</th>
+                <th className="py-2 pr-3">Verbatim QNX 8.0 Result</th>
+                <th className="py-2">Evidence File</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#222833]/60">
+              <tr>
+                <td className="py-2 pr-3 text-[#06B6D4]">Proof 1</td>
+                <td className="py-2 pr-3 text-[#E8EDF5]">Zero-Malloc Flat Memory</td>
+                <td className="py-2 pr-3 text-[#10B981]">
+                  pidin mem heap {VERIFIED_HOST_EVIDENCE.qnxTargetMetrics.pidinHeapBefore10k} -&gt;{" "}
+                  {VERIFIED_HOST_EVIDENCE.qnxTargetMetrics.pidinHeapAfter10k} across 10,000 infers (0 B growth)
+                </td>
+                <td className="py-2 text-[#8B95A7]">proof1_build_zeromalloc.log</td>
+              </tr>
+              <tr>
+                <td className="py-2 pr-3 text-[#06B6D4]">Proof 2</td>
+                <td className="py-2 pr-3 text-[#E8EDF5]">On-Target INT8 Parity</td>
+                <td className="py-2 pr-3 text-[#10B981]">
+                  0-diff AVX2/SSE4.1 (4,600 dot + 2,000 net) · p50={VERIFIED_HOST_EVIDENCE.qnxTargetMetrics.onTargetBench5k.p50Ns} ns ({VERIFIED_HOST_EVIDENCE.qnxTargetMetrics.onTargetBench5k.throughputIps.toLocaleString()}/s)
+                </td>
+                <td className="py-2 text-[#8B95A7]">proof2_parity.log</td>
+              </tr>
+              <tr>
+                <td className="py-2 pr-3 text-[#06B6D4]">Proof 3</td>
+                <td className="py-2 pr-3 text-[#E8EDF5]">CPU-0 Preemption &amp; AMC (Internal QNX)</td>
+                <td className="py-2 pr-3 text-[#F59E0B]">
+                  Prio-15 p50={VERIFIED_HOST_EVIDENCE.qnxTargetMetrics.preemptionInternalComparison.phaseALoContention.p50Us} us -&gt; Prio-60 p50={VERIFIED_HOST_EVIDENCE.qnxTargetMetrics.preemptionInternalComparison.phaseBHiIsolated.p50Us} us (2.1x) · {VERIFIED_HOST_EVIDENCE.qnxTargetMetrics.preemptionInternalComparison.phaseBHiIsolated.agentShed.toLocaleString()} LO shed
+                </td>
+                <td className="py-2 text-[#8B95A7]">proof3_preemption_amc.log</td>
+              </tr>
+              <tr>
+                <td className="py-2 pr-3 text-[#06B6D4]">Proof 4</td>
+                <td className="py-2 pr-3 text-[#E8EDF5]">Adversarial Guardrails + slog2</td>
+                <td className="py-2 pr-3 text-[#10B981]">
+                  {VERIFIED_HOST_EVIDENCE.adversarialCaught}/{VERIFIED_HOST_EVIDENCE.adversarialTotal} caught ({VERIFIED_HOST_EVIDENCE.adversarialProjected} projected, {VERIFIED_HOST_EVIDENCE.adversarialSimplexHac} Simplex HAC)
+                </td>
+                <td className="py-2 text-[#8B95A7]">proof4_guardrails_50.log</td>
+              </tr>
+              <tr>
+                <td className="py-2 pr-3 text-[#06B6D4]">Proof 5</td>
+                <td className="py-2 pr-3 text-[#E8EDF5]">Capability SHM &amp; UID ACL</td>
+                <td className="py-2 pr-3 text-[#10B981]">
+                  Owner OK ({VERIFIED_HOST_EVIDENCE.qnxTargetMetrics.shmAclProof.ownerInferNs} ns) · UID 1000 denied: ESRCH / EPERM / EACCES
+                </td>
+                <td className="py-2 text-[#8B95A7]">proof5_shm_acl_isolation.log</td>
+              </tr>
+              <tr>
+                <td className="py-2 pr-3 text-[#06B6D4]">Proof 6</td>
+                <td className="py-2 pr-3 text-[#E8EDF5]">Client slay -9 Isolation</td>
+                <td className="py-2 pr-3 text-[#10B981]">
+                  active_shm_slots: {VERIFIED_HOST_EVIDENCE.qnxTargetMetrics.clientSlayProof.shmSlotsBeforeSlay} -&gt; {VERIFIED_HOST_EVIDENCE.qnxTargetMetrics.clientSlayProof.shmSlotsAfterSlay} · Prio-60: {VERIFIED_HOST_EVIDENCE.qnxTargetMetrics.clientSlayProof.safetyPrio60BeatsOk}/{VERIFIED_HOST_EVIDENCE.qnxTargetMetrics.clientSlayProof.safetyPrio60BeatsOk} OK (0 missed)
+                </td>
+                <td className="py-2 text-[#8B95A7]">proof6_client_slay.log</td>
+              </tr>
+              <tr>
+                <td className="py-2 pr-3 text-[#06B6D4]">Proof 7</td>
+                <td className="py-2 pr-3 text-[#E8EDF5]">Server slay -9 &amp; Respawn</td>
+                <td className="py-2 pr-3 text-[#10B981]">
+                  Fault -&gt; SAFE_STATE · takt_watch respawn in {VERIFIED_HOST_EVIDENCE.qnxTargetMetrics.serverRespawnProof.respawnDelayMs} ms · 1-retry reconnect
+                </td>
+                <td className="py-2 text-[#8B95A7]">proof7_server_esrch_respawn.log</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       {/* Captured Audit Trace Log */}
       <section className="panel p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">

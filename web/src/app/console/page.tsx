@@ -143,7 +143,7 @@ export default function OperatorConsolePage() {
           <button
             type="button"
             onClick={() => setShowKeyBox((v) => !v)}
-            className="takt-transition rounded border border-[#222833] bg-[#090B0E] px-2.5 py-1 text-[11px] text-[#8B95A7] hover:border-[#06B6D4] hover:text-[#E8EDF5]"
+            className="takt-transition rounded border border-[#64748B] bg-[#090B0E] px-2.5 py-1 text-[11px] text-[#E8EDF5] hover:border-[#06B6D4]"
           >
             {groqKey ? "Groq Parser: Armed (Non-RT)" : "Optional LLM Intent Key"}
           </button>
@@ -174,7 +174,7 @@ export default function OperatorConsolePage() {
             onChange={(e) => setGroqKey(e.target.value)}
             placeholder="gsk_... (never sent to QNX RTOS)"
             aria-label="Optional Groq API Key"
-            className="w-64 rounded border border-[#222833] bg-[#090B0E] px-2.5 py-1 text-xs text-[#E8EDF5] focus:border-[#06B6D4] focus:outline-none"
+            className="w-64 rounded border border-[#64748B] bg-[#090B0E] px-2.5 py-1 text-xs text-[#E8EDF5] focus:border-[#06B6D4]"
           />
         </div>
       )}
@@ -312,7 +312,7 @@ export default function OperatorConsolePage() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder='Try: "Command knee to 165 Nm" or "95 ms stale LiDAR"'
               aria-label="Operator command prompt"
-              className="flex-1 rounded border border-[#222833] bg-[#090B0E] px-3 py-2 font-mono text-xs text-[#E8EDF5] placeholder-[#8B95A7] focus:border-[#06B6D4] focus:outline-none"
+              className="flex-1 rounded border border-[#64748B] bg-[#090B0E] px-3 py-2 font-mono text-xs text-[#E8EDF5] placeholder-[#8B95A7] focus:border-[#06B6D4]"
             />
             <button
               type="submit"

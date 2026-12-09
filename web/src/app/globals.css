@@ -33,6 +33,15 @@ pre,
   border-radius: 6px;
 }
 
+.interactive-border {
+  border-color: #64748b;
+}
+
+:focus-visible {
+  outline: 2px solid #06b6d4;
+  outline-offset: 2px;
+}
+
 .takt-transition {
   transition: background-color 180ms ease-out, border-color 180ms ease-out, color 180ms ease-out, transform 180ms ease-out;
 }

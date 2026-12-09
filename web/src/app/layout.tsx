@@ -29,8 +29,14 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} ${jetbrains.variable}`}>
       <body className="min-h-screen bg-[#090B0E] text-[#E8EDF5] antialiased">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:border focus:border-[#06B6D4] focus:bg-[#11151B] focus:px-3 focus:py-2 focus:font-mono focus:text-xs focus:text-[#E8EDF5]"
+        >
+          Skip to main content
+        </a>
         <NavBar />
-        <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6">{children}</main>
+        <main id="main-content" className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6">{children}</main>
       </body>
     </html>
   );
