@@ -1,0 +1,66 @@
+{
+  "status": "HOST_ALL_GREEN",
+  "qnx_target_capture": "PENDING_QNX_SDP_8_0_QEMU",
+  "zero_heap_alloc_symbols": true,
+  "dot_parity": {
+    "simd_detected": 2,
+    "total_cases": 4600,
+    "max_diff_sse41": 0,
+    "max_diff_avx2": 0
+  },
+  "models": [
+    {
+      "model": "reflex_safety",
+      "vectors_tested": 1000,
+      "max_diff_py_vs_c_simd_q8": 0,
+      "max_diff_py_vs_c_simd_milli": 0,
+      "mae_vs_onnxruntime_fp32": 0.006021,
+      "max_abs_err_vs_onnxruntime_fp32": 0.04269,
+      "argmax_agreement_vs_onnxruntime": 0.989,
+      "host_x86_64_bench": {
+        "model": "reflex_safety",
+        "iters": 10000,
+        "simd_backend": 2,
+        "model_bytes": 4912,
+        "arena_bytes": 128,
+        "p50_ns": 784,
+        "p95_ns": 1072,
+        "p99_ns": 1353,
+        "max_ns": 154042,
+        "p50_cycles": 2186,
+        "p95_cycles": 2980,
+        "p99_cycles": 3744,
+        "max_cycles": 414162,
+        "throughput_ips": 1075596.5
+      }
+    },
+    {
+      "model": "anomaly_triage",
+      "vectors_tested": 1000,
+      "max_diff_py_vs_c_simd_q8": 0,
+      "max_diff_py_vs_c_simd_milli": 0,
+      "mae_vs_onnxruntime_fp32": 0.01176,
+      "max_abs_err_vs_onnxruntime_fp32": 0.562873,
+      "argmax_agreement_vs_onnxruntime": 0.987,
+      "host_x86_64_bench": {
+        "model": "anomaly_triage",
+        "iters": 10000,
+        "simd_backend": 2,
+        "model_bytes": 3376,
+        "arena_bytes": 96,
+        "p50_ns": 608,
+        "p95_ns": 713,
+        "p99_ns": 1030,
+        "max_ns": 56220,
+        "p50_cycles": 1710,
+        "p95_cycles": 2002,
+        "p99_cycles": 2866,
+        "max_cycles": 151198,
+        "throughput_ips": 1444904.8
+      }
+    }
+  ],
+  "rust_test_tail": [
+    "test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+  ]
+}

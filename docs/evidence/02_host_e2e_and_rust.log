@@ -1,0 +1,14 @@
+=== TAKT HOST INTEGRATED E2E & RUST #![no_std] VERIFICATION ===
+Captured: 2026-12-09T18:48:00Z
+Rust Toolchain: rustc 1.98.1 / cargo 1.98.1
+Command: cargo test --lib --quiet (core_rust/)
+Result: test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+C11 / Assembly Toolchain: gcc 13.3.0 (WSL2 Ubuntu-24.04)
+Command: make host && ./build/host/takt_e2e_test
+Flags: -O3 -std=c11 -Wall -Wextra (-Werror on takt_safety_c11.c) -> 0 warnings
+Static Symbol Audit (nm -u): 0 malloc/calloc/realloc/free references in inference_engine.o, takt_simd_scalar.o, takt_simd_x86_64.o, takt_safety_c11.o
+Output:
+  [takt_audit] SHM_GRANT pid=4242 uid=0 slot=0 handle=0x109200000000
+  [takt_audit] SHM_RECLAIM pid=4242 slot=0 handle=0x109200000000
+  HOST_E2E_PASS caught=50/50 projected=25 simplex_hac=25 lo_shed=1 active_shm=0 simd=2

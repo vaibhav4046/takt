@@ -1,0 +1,17 @@
+[package]
+name = "takt_core"
+version = "1.0.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Zero-allocation #![no_std] runtime action guardrail, AMC scheduler, and Simplex HAC safety core for Takt (/dev/takt0) on QNX OS 8.0"
+
+[lib]
+name = "takt_core"
+crate-type = ["staticlib", "rlib"]
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = "symbols"

@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+:root {
+  --bg-obsidian: #090b0e;
+  --bg-panel: #11151b;
+  --bg-panel-elevated: #161b23;
+  --border-subtle: #222833;
+  --text-primary: #e8edf5;
+  --text-muted: #8b95a7;
+  --status-emerald: #10b981;
+  --status-amber: #f59e0b;
+  --status-crimson: #ef4444;
+  --status-cyan: #06b6d4;
+}
+
+html,
+body {
+  background-color: var(--bg-obsidian);
+  color: var(--text-primary);
+  font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.panel {
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+}
+
+.takt-transition {
+  transition: background-color 180ms ease-out, border-color 180ms ease-out, color 180ms ease-out, transform 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .takt-transition,
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

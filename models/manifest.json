@@ -1,0 +1,109 @@
+{
+  "format_version": 1,
+  "quantization_paper": "Jacob et al. CVPR 2018 (arXiv:1712.05877)",
+  "arena_paper": "David et al. MLSys 2021 TFLite Micro (arXiv:2010.08678)",
+  "models": [
+    {
+      "name": "reflex_safety",
+      "onnx_path": "models/reflex_safety.onnx",
+      "takt_path": "models/reflex_safety.takt",
+      "onnx_bytes": 17650,
+      "takt_bytes": 4912,
+      "sha256": "2b9781014d38718b07c1fe906d34a03d356c0261065f7b2252a0efe92eaa3f1d",
+      "input_dim": 32,
+      "output_dim": 4,
+      "num_layers": 3,
+      "arena_bytes": 128,
+      "input_scale": 0.007841826887691722,
+      "input_zp": 0,
+      "output_scale": 0.013289912074219947,
+      "output_scale_q16": 871,
+      "output_zp": -27,
+      "wcet_lo_us": 120,
+      "wcet_hi_us": 250,
+      "layers": [
+        {
+          "in_dim": 32,
+          "out_dim": 64,
+          "mult_m0": 1950416116,
+          "rshift_n": 8,
+          "in_zp": 0,
+          "w_zp": 0,
+          "out_zp": -128,
+          "activation": 1
+        },
+        {
+          "in_dim": 64,
+          "out_dim": 32,
+          "mult_m0": 1203437467,
+          "rshift_n": 7,
+          "in_zp": -128,
+          "w_zp": 0,
+          "out_zp": -128,
+          "activation": 1
+        },
+        {
+          "in_dim": 32,
+          "out_dim": 4,
+          "mult_m0": 1170625960,
+          "rshift_n": 7,
+          "in_zp": -128,
+          "w_zp": 0,
+          "out_zp": -27,
+          "activation": 0
+        }
+      ]
+    },
+    {
+      "name": "anomaly_triage",
+      "onnx_path": "models/anomaly_triage.onnx",
+      "takt_path": "models/anomaly_triage.takt",
+      "onnx_bytes": 11792,
+      "takt_bytes": 3376,
+      "sha256": "78c7fad57eb3abe72e4765ad59efd3998c5625f72ac9e61d10d62e93a98b3022",
+      "input_dim": 32,
+      "output_dim": 4,
+      "num_layers": 3,
+      "arena_bytes": 96,
+      "input_scale": 0.009072195782380946,
+      "input_zp": -18,
+      "output_scale": 0.020548810210882448,
+      "output_scale_q16": 1347,
+      "output_zp": 20,
+      "wcet_lo_us": 90,
+      "wcet_hi_us": 200,
+      "layers": [
+        {
+          "in_dim": 32,
+          "out_dim": 48,
+          "mult_m0": 1897620978,
+          "rshift_n": 8,
+          "in_zp": -18,
+          "w_zp": 0,
+          "out_zp": -128,
+          "activation": 1
+        },
+        {
+          "in_dim": 48,
+          "out_dim": 24,
+          "mult_m0": 1939332293,
+          "rshift_n": 7,
+          "in_zp": -128,
+          "w_zp": 0,
+          "out_zp": -128,
+          "activation": 1
+        },
+        {
+          "in_dim": 24,
+          "out_dim": 4,
+          "mult_m0": 1354675558,
+          "rshift_n": 7,
+          "in_zp": -128,
+          "w_zp": 0,
+          "out_zp": 20,
+          "activation": 0
+        }
+      ]
+    }
+  ]
+}

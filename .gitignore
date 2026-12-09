@@ -1,0 +1,25 @@
+# Build outputs
+build/
+core_rust/target/
+*.o
+*.a
+*.so
+*.exe
+
+# Web artifacts
+web/node_modules/
+web/.next/
+web/out/
+web/.vercel/
+
+# Python caches
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+.env
+.env.local

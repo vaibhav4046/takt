@@ -1,0 +1,94 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\title{Takt (\texttt{/dev/takt0}): A Deterministic, Zero-Allocation AI Inference and OS-Enforced Action-Guardrail Resource Manager for QNX OS 8.0}
+
+\author{
+  \IEEEauthorblockN{Takt Project Contributors}
+  \IEEEauthorblockA{QNX Global Hackathon -- Low-Level Software Track\\
+  Apache-2.0 Open Source}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Deploying neural policies alongside hard real-time (HRT) control loops on consolidated Physical AI hardware exposes four runtime hazards: mixed-criticality CPU starvation and heap jitter, silent physical-AI action failures, cross-process tensor tampering, and cascading crash failures. We present \textbf{Takt} (\texttt{/dev/takt0}), a microkernel-native QNX OS 8.0 resource manager that compiles offline ONNX graphs into flat, integer-arithmetic-only INT8 binaries (\texttt{.takt}) executed inside a static, \texttt{mlockall()}-pinned tensor arena with zero dynamic heap allocations. Every proposed action passes through an OS-isolated \texttt{\#![no\_std]} Rust (with strict C11 fallback) safety core enforcing conservative runtime authorization $G_{\text{rob}}(a_t)$, continuous safe-set projection $\tilde{a}_t = \Pi_{\mathcal{A}_t^{\text{safe}}}(a_t)$, Adaptive Mixed-Criticality (AMC) HI/LO load shedding, and a Simplex High-Assurance Controller (HAC) fallback, backed by capability-scoped \texttt{shm\_create\_handle()} zero-copy IPC, \texttt{ConnectClientInfoExt()} ACL enforcement, and \texttt{procmgr\_ability()} least-privilege confinement.
+\end{abstract}
+
+\begin{IEEEkeywords}
+QNX OS 8.0, Real-Time Operating Systems, Physical AI, INT8 Quantization, Runtime Action Authorization, Mixed-Criticality Scheduling, Simplex Architecture.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Physical AI systems---humanoid robots, software-defined vehicles (SDVs), medical instruments, and industrial PLCs---require deterministic execution of neural reflex policies concurrently with asynchronous soft real-time (SRT) agents. Throughout this work, \textbf{QNX OS 8.0} denotes the Neutrino real-time microkernel OS, while \textbf{ONNX} denotes strictly the offline neural network interchange format compiled ahead of time via \texttt{tools/onnx2takt.py}.
+
+Takt addresses four concrete runtime hazards inside one microkernel device (\texttt{/dev/takt0}):
+\begin{enumerate}
+  \item \textbf{Mixed-Criticality Starvation \& Jitter:} Eliminated via static \texttt{mlockall()} arenas, integer-only INT8 GEMV, \texttt{SCHED\_FIFO} priority inheritance, APS/core pinning, and Burns--Davis HI/LO load shedding~\cite{burns2026}.
+  \item \textbf{Silent Physical-AI Failures:} Mitigated via OS-isolated conservative worst-case authorization $G_{\text{rob}}$, safe-set projection $\Pi_{\mathcal{A}_t^{\text{safe}}}$~\cite{or2026}, stale sensor epoch rejection, and Simplex HAC switching~\cite{sha2001}.
+  \item \textbf{Cross-Process Tensor Tampering:} Prevented via PID-scoped \texttt{shm\_create\_handle()} zero-copy buffers, \texttt{ConnectClientInfoExt()} UID/PID verification, and \texttt{procmgr\_ability()} capability drops~\cite{klein2009}.
+  \item \textbf{Cascading Crash Failures:} Isolated by QNX microkernel user-space boundaries with \texttt{io\_close\_ocb} SHM reclamation, deterministic \texttt{ESRCH} notification, HAM/\texttt{takt\_watch} respawn, and monotonic \texttt{slog2}/\texttt{TraceEvent} logs.
+\end{enumerate}
+
+\section{Integer-Only Inference \& Static Memory}
+Following Jacob et al.~\cite{jacob2018}, each tensor uses affine quantization $r = S(q - Z)$ with $q, Z \in [-128, 127]$. Layer accumulation uses exact 32-bit integers:
+\begin{equation}
+  \text{acc}_o = b_o + \sum_{k=0}^{D_{\text{in}}-1} (x_k - Z_x)(W_{o,k} - Z_W)
+\end{equation}
+Dyadic fixed-point rescaling $M = 2^{-n} M_0$ ($M_0 \in [2^{30}, 2^{31}-1]$) maps \texttt{int32} accumulators back to \texttt{int8} with fused ReLU clamping and zero floating-point instructions:
+\begin{equation}
+  y_o = \operatorname{clamp}_{[y_{\min}, 127]}\!\big(Z_y + \operatorname{RDBPOT}(\operatorname{SRDHM}(\text{acc}_o, M_0), n)\big)
+\end{equation}
+Model layout adopts TensorFlow Lite Micro's zero-parse flat serialization and static ping-pong activation arenas~\cite{david2021}. On \texttt{x86\_64}, runtime \texttt{CPUID}+\texttt{XGETBV} dispatches \texttt{AVX2} $\to$ \texttt{SSE4.1} $\to$ portable C11 scalar without \texttt{SIGILL} under QEMU TCG emulation.
+
+\section{Runtime Action Authorization, AMC \& Simplex}
+Per Or~\cite{or2026}, given physical bounds $[a^{\min}, a^{\max}]$, state uncertainty margin $u \ge 0$, and slew limit $\Delta$, let $l_j^{\text{eff}} = a_j^{\min} + u_j$ and $h_j^{\text{eff}} = a_j^{\max} - u_j$. Takt computes:
+\begin{equation}
+  q_t(a_t) = \max_{1 \le j \le d} \max\!\big(l_j^{\text{eff}} - a_{t,j},\; a_{t,j} - h_j^{\text{eff}},\; |a_{t,j} - a_{t-1,j}^*| - \Delta_j\big)
+\end{equation}
+\begin{equation}
+  G_{\text{rob}}(a_t) = \mathbb{I}[q_t(a_t) \le 0], \qquad \tilde{a}_t = \Pi_{\mathcal{A}_t^{\text{safe}}}(a_t)
+\end{equation}
+If sensor age exceeds $\tau_{\max}$, input L1 norm exceeds $\eta_{\text{ood}}$, inference overruns its microsecond budget, or $\mathcal{A}_t^{\text{safe}} = \emptyset$, the Simplex switch~\cite{sha2001} atomically substitutes the deterministic HAC command $a^{\text{HAC}}$.
+
+For mixed-criticality scheduling, Takt combines Blanco et al.'s RTNS 2026 admission certification gate~\cite{blanco2026} (requiring $C_{\text{LO}} + C_{\text{HI}}(\text{HI}) \le \text{slack}$ before admitting SRT work) with Burns \& Davis's AMC runtime mode switcher~\cite{burns2026} (shedding all LO work whenever HI execution exceeds $C(\text{LO})$).
+
+\section{Empirical Verification}
+In strict compliance with the QNX Non-Commercial License, no comparative OS benchmarks (QNX vs.\ Linux) are performed or reported. Table~\ref{tab:host} summarizes verbatim host \texttt{x86\_64} verification from \texttt{docs/evidence/01\_host\_parity\_and\_simd.json}; live QNX OS 8.0 QEMU 7-proof verification is executed via \texttt{scripts/verify.sh}.
+
+\begin{table}[h]
+\centering
+\caption{Verified Host \texttt{x86\_64} Parity, Memory \& Safety Core Results}
+\label{tab:host}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Metric} & \textbf{\texttt{reflex\_safety}} & \textbf{\texttt{anomaly\_triage}} \\
+\midrule
+Binary size (\texttt{.onnx} $\to$ \texttt{.takt}) & 17,650 B $\to$ 4,912 B & 11,792 B $\to$ 3,376 B \\
+Static activation arena & 128 B & 96 B \\
+Hot-path \texttt{malloc}/\texttt{free} symbols & 0 & 0 \\
+Dot parity (4,600 vecs, AVX2/SSE4.1) & 0 max diff & 0 max diff \\
+Full-net INT8 parity (1,000 vecs) & 0 max diff & 0 max diff \\
+MAE vs.\ FP32 ONNX Runtime & 0.006021 & 0.011760 \\
+Host AVX2 latency ($p_{50}$ / $p_{99}$) & 784 ns / 1,353 ns & 608 ns / 1,030 ns \\
+Adversarial fault suite (Rust \& C11) & 50/50 caught & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{7}
+\bibitem{or2026} B.~Or, ``Silent Failures in Physical AI: A Literature Review of Runtime Action Authorization for Autonomous Systems,'' arXiv:2606.00090, May 2026.
+\bibitem{blanco2026} F.~G.~Blanco, E.~Russo, G.~Ascia, D.~Patti, and M.~Palesi, ``Hard and Soft Real-Time DNN Inference Scheduling on Heterogeneous Multi-Accelerator Systems via Reinforcement Learning,'' \emph{Proc. RTNS}, arXiv:2610.29503, Oct. 2026.
+\bibitem{burns2026} A.~Burns and R.~I.~Davis, ``Mixed Criticality Systems -- A Review,'' 14th \& Final Edition, Univ.\ of York, 2026.
+\bibitem{jacob2018} B.~Jacob et al., ``Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference,'' \emph{Proc. IEEE/CVF CVPR}, arXiv:1712.05877, 2018.
+\bibitem{david2021} R.~David et al., ``TensorFlow Lite Micro: Embedded Machine Learning on TinyML Systems,'' \emph{Proc. MLSys}, arXiv:2010.08678, 2021.
+\bibitem{sha2001} L.~Sha, ``Using Simplicity to Control Complexity,'' \emph{IEEE Software}, vol.~18, no.~4, pp.~20--28, Jul./Aug. 2001.
+\bibitem{klein2009} G.~Klein et al., ``seL4: Formal Verification of an OS Kernel,'' \emph{Proc. ACM SOSP}, pp.~207--220, 2009.
+\end{thebibliography}
+
+\end{document}

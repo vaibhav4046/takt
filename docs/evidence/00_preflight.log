@@ -1,0 +1,17 @@
+=== TAKT PHASE 0 HOST PREFLIGHT CAPTURE ===
+Captured: 2026-12-09T18:29:00Z
+Windows Host:
+  Python 3.13.3 (numpy 2.2.1, onnx 1.23.2, onnxruntime 1.24.4)
+  Node.js v24.22.3 / npm 11.19.1
+  Rust rustc 1.98.1 / cargo 1.98.1
+  Git 2.49.0.windows.1
+WSL2 Ubuntu-24.04:
+  gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  GNU Make 4.3 / GNU as 2.42 / GNU ld 2.42
+  CPU flags: sse4_1, avx2
+QNX SDP 8.0 Status:
+  qcc: NOT INSTALLED ON THIS MACHINE (QNX_HOST / QNX_TARGET unset)
+  qemu-system-x86_64: NOT INSTALLED ON THIS MACHINE
+Next Action for Live QNX 8.0 QEMU Proofs:
+  1. Install QNX SDP 8.0 + QSTI via https://qnx.software/en/developers/get-started/qnx-everywhere
+  2. Run: source ~/qnx800/qnxsdp-env.sh && ./scripts/verify.sh
