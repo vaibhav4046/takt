@@ -4,6 +4,9 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { VERIFIED_HOST_EVIDENCE } from "@/data/verified_evidence";
 import { SimplexDiagram } from "@/components/SimplexDiagram";
+import { SafetyIslandDiagram } from "@/components/SafetyIslandDiagram";
+
+type EngineerPersona = "ml" | "qnx" | "safety";
 
 interface LiveTelemetry {
   source: string;
@@ -39,36 +42,97 @@ const DEFAULT_SNAPSHOT: LiveTelemetry = {
   throughput_ips: VERIFIED_HOST_EVIDENCE.models[0].throughputIps,
 };
 
-const FOUR_PROBLEMS = [
+const PERSONAS: Record<
+  EngineerPersona,
   {
-    num: "01",
-    title: "Mixed-Criticality Starvation & Jitter",
-    mechanism: "mlockall() static arena + INT8 AVX2/SSE4.1 + SCHED_FIFO + Burns-Davis HI/LO shedding",
-    proof: "proof1_build_zeromalloc.log · proof3_preemption_amc.log",
+    badge: string;
+    role: string;
+    tagline: string;
+    files: string[];
+    command: string;
+    primaryMetricLabel: string;
+    primaryMetricValue: string;
+    ctaHref: string;
+    ctaLabel: string;
+  }
+> = {
+  ml: {
+    badge: "PERSONA 01",
+    role: "ML / Perception Engineer",
+    tagline:
+      "Turn PyTorch/ONNX policies into compact, bit-exact INT8 .takt binaries with zero QNX IPC boilerplate.",
+    files: ["tools/onnx2takt.py", "tools/verify_parity.py", "models/reflex_safety.takt (4,912 B)"],
+    command: "python3 tools/onnx2takt.py && python3 tools/verify_parity.py",
+    primaryMetricLabel: "AVX2 / SSE4.1 / Scalar Diff",
+    primaryMetricValue: "0 LSB across 4,600 dot & 2,000 net vectors",
+    ctaHref: "/paper",
+    ctaLabel: "Inspect INT8 Quantization Math",
+  },
+  qnx: {
+    badge: "PERSONA 02",
+    role: "Embedded QNX Systems Engineer",
+    tagline:
+      "Link against include/takt_abi.h, bind /dev/takt0 over devctl() & shm_create_handle(), enforce SCHED_FIFO + UID ACLs.",
+    files: ["include/takt_abi.h", "src/main.c", "src/devctl_handlers.c", "src/shm_ipc.c"],
+    command: "source ~/qnx800/qnxsdp-env.sh && make -j4 qnx-x86 qnx-aarch64",
+    primaryMetricLabel: "Hot-Path Heap Allocs & Priority",
+    primaryMetricValue: "0 malloc (nm -u) · Prio-60 SCHED_FIFO · procmgr_ability()",
+    ctaHref: "/codelab",
+    ctaLabel: "Open 25-Min QNX 8.0 Codelab",
+  },
+  safety: {
+    badge: "PERSONA 03",
+    role: "Safety & Verification Engineer",
+    tagline:
+      "Define physical torque/steering/epoch bounds, inject stale frames & slay -9 faults, and export slog2 + TraceEvent evidence.",
+    files: ["core_rust/src/guard.rs", "core_rust/src/amc.rs", "core_rust/src/simplex.rs", "scripts/verify.sh"],
+    command: "cd core_rust && cargo test --lib && ../build/host/takt_e2e_test",
+    primaryMetricLabel: "Adversarial Fault Interception",
+    primaryMetricValue: "50/50 Caught (25 Pi_safe Projected · 25 Simplex HAC)",
+    ctaHref: "/console",
+    ctaLabel: "Tune Bounds & Run Faults in Lab",
+  },
+};
+
+const COMMERCIAL_VERTICALS = [
+  {
+    vertical: "Robotics & Humanoids",
+    ecosystem: "QNX OS for Safety 8.0 + NVIDIA IGX Thor · Apex.OS on QNX 8.0 · Kawada NEXTAGE",
+    buyer: "Robotics Systems Architects, Control Engineers, Functional Safety Leads",
+    useCase:
+      "Run 200 Hz obstacle/balance reflex models alongside background planning agents without stalling motors or violating joint torque limits.",
+    mechanism: "Priority-60 SCHED_FIFO + Burns-Davis HI/LO shedding + safe-set projection",
   },
   {
-    num: "02",
-    title: "Silent Physical-AI Unsafe Actions",
-    mechanism: "#![no_std] Rust / C11 G_rob + safe-set projection Pi_{A_safe} + Simplex HAC fallback",
-    proof: "proof4_guardrails_50.log (50/50 caught)",
+    vertical: "Automotive & Mobility (SDV / ADAS)",
+    ecosystem: "BMW Neue Klasse · Vector/QNX Alloy Kore · Horizon Journey 6 · NVIDIA DRIVE AGX Thor",
+    buyer: "ADAS Middleware Engineers, Cockpit/Domain Consolidation Teams",
+    useCase:
+      "Isolate untrusted cockpit voice/agent apps from driver-monitoring or braking inference on one SoC with zero-copy security.",
+    mechanism: "shm_create_handle() per-PID isolation + ConnectClientInfoExt() UID ACLs",
   },
   {
-    num: "03",
-    title: "Cross-Process Tensor Tampering",
-    mechanism: "Capability-scoped shm_create_handle() + ConnectClientInfoExt() ACL + procmgr_ability()",
-    proof: "proof5_shm_acl_isolation.log (EACCES / EPERM)",
+    vertical: "Medical Devices",
+    ecosystem: "9 of Top 10 Medical OEMs · Kinova + QNX Surgical Robotics",
+    buyer: "Embedded Medical Firmware Engineers, Verification & Regulatory QA Teams",
+    useCase:
+      "Zero-allocation bedside waveform/alarm triage models with monotonic slog2 audit trails and deterministic Simplex fallback baselines.",
+    mechanism: "Static mlockall() arena + Simplex HAC + slog2/TraceEvent audit ledger",
   },
   {
-    num: "04",
-    title: "Cascading Crashes & Blind Audits",
-    mechanism: "io_close_ocb SHM reclaim + authentic ESRCH + HAM/takt_watch respawn + slog2/TraceEvent",
-    proof: "proof6_client_slay.log · proof7_server_esrch_respawn.log",
+    vertical: "Industrial Automation & Edge AI",
+    ecosystem: "Factory PLCs · AMRs · Air-Gapped Edge Accelerators (e.g., Hailo-8 + QNX)",
+    buyer: "OT/PLC Firmware Engineers, Industrial Edge Architects",
+    useCase:
+      "Local air-gapped predictive maintenance and fault detection with hard cycle deadlines and sub-second respawn on client faults.",
+    mechanism: "Offline .onnx -> .takt compiler + io_close_ocb reclaim + ESRCH/takt_watch",
   },
 ];
 
 export default function TelemetryPropagatorPage() {
   const [snap, setSnap] = useState<LiveTelemetry>(DEFAULT_SNAPSHOT);
   const [wsConnected, setWsConnected] = useState(false);
+  const [persona, setPersona] = useState<EngineerPersona>("qnx");
 
   useEffect(() => {
     let ws: WebSocket | null = null;
@@ -97,6 +161,7 @@ export default function TelemetryPropagatorPage() {
     };
   }, []);
 
+  const activePersona = PERSONAS[persona];
   const simdLabel =
     snap.simd_backend === 2 ? "AVX2 (16-wide INT8)" : snap.simd_backend === 1 ? "SSE4.1 (8-wide INT8)" : "C11 Scalar";
 
@@ -131,17 +196,19 @@ export default function TelemetryPropagatorPage() {
                   : "HOST-VERIFIED HARNESS TRACE · RUN scripts/verify.sh FOR LIVE QNX 8.0 QEMU"}
             </span>
             <span className="rounded border border-[#222833] bg-[#090B0E] px-2 py-0.5 font-mono text-[11px] text-[#06B6D4]">
-              ZERO QNX-VS-LINUX COMPARISONS
+              R&amp;D REFERENCE ARCHITECTURE · APACHE-2.0
             </span>
           </div>
           <h1 className="text-xl font-semibold tracking-tight text-[#E8EDF5] sm:text-2xl">
-            Takt <span className="font-mono text-[#06B6D4]">/dev/takt0</span> — Microkernel AI Inference &amp; Action Guardrails
+            Takt <span className="font-mono text-[#06B6D4]">/dev/takt0</span> — Microkernel AI Inference &amp; Functional
+            Safety Island for QNX OS 8.0
           </h1>
           <p className="max-w-3xl text-sm text-[#8B95A7]">
-            Compiles standard offline <code className="text-[#E8EDF5]">.onnx</code> models into integer-only,
-            zero-allocation <code className="text-[#E8EDF5]">.takt</code> binaries executed inside an isolated QNX OS
-            8.0 resource manager with capability-scoped <code className="text-[#06B6D4]">shm_create_handle()</code> IPC
-            and <code className="text-[#E8EDF5]">#![no_std]</code> Rust / strict C11 runtime action authorization.
+            Built for hands-on ML, Embedded QNX, and Safety Verification engineers moving mixed-criticality Physical AI
+            onto QNX OS 8.0: offline <code className="text-[#E8EDF5]">.onnx</code> &rarr; zero-alloc INT8{" "}
+            <code className="text-[#E8EDF5]">.takt</code>, capability-scoped{" "}
+            <code className="text-[#06B6D4]">shm_create_handle()</code> IPC, and OS-enforced{" "}
+            <code className="text-[#E8EDF5]">#![no_std]</code> Rust / strict C11 action guardrails.
           </p>
         </div>
 
@@ -158,6 +225,87 @@ export default function TelemetryPropagatorPage() {
           >
             25-Min QNX Codelab
           </Link>
+        </div>
+      </section>
+
+      {/* 3 Hands-On QNX Engineer Workflow Selector */}
+      <section className="panel p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#222833] pb-4">
+          <div>
+            <div className="font-mono text-[11px] uppercase tracking-wider text-[#06B6D4]">
+              Built for Real QNX Engineering Workflows
+            </div>
+            <h2 className="mt-0.5 text-sm font-semibold text-[#E8EDF5]">
+              Select Your Engineering Role to Inspect Exact Interfaces &amp; Commands
+            </h2>
+          </div>
+          <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Engineer Role Workflows">
+            {(["ml", "qnx", "safety"] as EngineerPersona[]).map((key) => {
+              const p = PERSONAS[key];
+              const active = persona === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setPersona(key)}
+                  className={`takt-transition rounded border px-3 py-1.5 font-mono text-xs ${
+                    active
+                      ? "border-[#06B6D4] bg-[#06B6D4]/15 text-[#E8EDF5]"
+                      : "border-[#222833] bg-[#090B0E] text-[#8B95A7] hover:border-[#334155] hover:text-[#E8EDF5]"
+                  }`}
+                >
+                  {p.role}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <div className="space-y-2.5 lg:col-span-7">
+            <div className="flex items-center gap-2">
+              <span className="rounded border border-[#06B6D4]/50 bg-[#06B6D4]/10 px-2 py-0.5 font-mono text-[10px] font-bold text-[#06B6D4]">
+                {activePersona.badge}
+              </span>
+              <h3 className="text-base font-semibold text-[#E8EDF5]">{activePersona.role}</h3>
+            </div>
+            <p className="text-xs leading-relaxed text-[#E8EDF5]/90">{activePersona.tagline}</p>
+            <div className="flex flex-wrap gap-1.5">
+              {activePersona.files.map((f) => (
+                <span
+                  key={f}
+                  className="rounded border border-[#222833] bg-[#090B0E] px-2 py-0.5 font-mono text-[11px] text-[#06B6D4]"
+                >
+                  {f}
+                </span>
+              ))}
+            </div>
+            <pre className="overflow-x-auto rounded border border-[#222833] bg-[#090B0E] p-3 font-mono text-xs text-[#10B981]">
+              $ {activePersona.command}
+            </pre>
+          </div>
+
+          <div className="flex flex-col justify-between rounded border border-[#222833] bg-[#090B0E] p-4 lg:col-span-5">
+            <div>
+              <div className="font-mono text-[10px] uppercase tracking-wider text-[#8B95A7]">
+                Verified Guarantee for This Role
+              </div>
+              <div className="mt-1.5 font-mono text-xs text-[#06B6D4]">{activePersona.primaryMetricLabel}</div>
+              <div className="mt-1 font-mono text-sm font-semibold text-[#E8EDF5]">
+                {activePersona.primaryMetricValue}
+              </div>
+            </div>
+            <div className="mt-4">
+              <Link
+                href={activePersona.ctaHref}
+                className="takt-transition inline-block rounded border border-[#06B6D4]/60 bg-[#161B23] px-3.5 py-2 font-mono text-xs text-[#E8EDF5] hover:border-[#06B6D4]"
+              >
+                {activePersona.ctaLabel} -&gt;
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -179,7 +327,7 @@ export default function TelemetryPropagatorPage() {
           <p className="mt-1 text-xs text-[#8B95A7]">
             {snap.amc_mode === "HI"
               ? "LO agent jobs actively shed to preserve HI WCET"
-              : "Admitting HI reflexes + certified LO queries"}
+              : "Admitting HI reflexes + RTNS-certified LO queries"}
           </p>
         </div>
 
@@ -188,9 +336,7 @@ export default function TelemetryPropagatorPage() {
             Hot-Path Heap Allocations
           </div>
           <div className="mt-2 flex items-baseline justify-between">
-            <span className="font-mono text-2xl font-bold text-[#10B981]">
-              {snap.heap_allocs_hotpath}
-            </span>
+            <span className="font-mono text-2xl font-bold text-[#10B981]">{snap.heap_allocs_hotpath}</span>
             <span className="font-mono text-xs text-[#10B981]">nm -u VERIFIED</span>
           </div>
           <p className="mt-1 text-xs text-[#8B95A7]">
@@ -207,7 +353,7 @@ export default function TelemetryPropagatorPage() {
             <span className="font-mono text-xs text-[#8B95A7]">{simdLabel}</span>
           </div>
           <p className="mt-1 text-xs text-[#8B95A7]">
-            0 max diff across {VERIFIED_HOST_EVIDENCE.dotParityCases.toLocaleString()} dot-kernel &amp; 2,000 net vectors
+            0 max diff across {VERIFIED_HOST_EVIDENCE.dotParityCases.toLocaleString()} dot &amp; 2,000 net vectors
           </p>
         </div>
 
@@ -228,6 +374,9 @@ export default function TelemetryPropagatorPage() {
         </div>
       </section>
 
+      {/* Functional Safety Island Diagram */}
+      <SafetyIslandDiagram />
+
       {/* Latency Histogram + Simplex Switch */}
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="panel p-5">
@@ -237,7 +386,8 @@ export default function TelemetryPropagatorPage() {
                 Verified INT8 Inference Cycle Distribution (reflex_safety.takt)
               </h2>
               <p className="mt-0.5 text-xs text-[#8B95A7]">
-                10,000 consecutive inferences · Host x86_64 AVX2 ({VERIFIED_HOST_EVIDENCE.models[0].throughputIps.toLocaleString()} infer/s)
+                10,000 consecutive inferences · Host x86_64 AVX2 (
+                {VERIFIED_HOST_EVIDENCE.models[0].throughputIps.toLocaleString()} infer/s)
               </p>
             </div>
             <span className="rounded border border-[#222833] bg-[#090B0E] px-2 py-0.5 font-mono text-[11px] text-[#06B6D4]">
@@ -258,9 +408,9 @@ export default function TelemetryPropagatorPage() {
                       {b.label === "p99" && snap.p99_ns ? `(${snap.p99_ns} ns)` : ""}
                     </span>
                   </div>
-                  <div className="h-3 w-full overflow-hidden rounded bg-[#090B0E] border border-[#222833]">
+                  <div className="h-3 w-full overflow-hidden rounded border border-[#222833] bg-[#090B0E]">
                     <div
-                      className="h-full takt-transition"
+                      className="takt-transition h-full"
                       style={{ width: `${pct}%`, backgroundColor: b.color }}
                     />
                   </div>
@@ -288,22 +438,58 @@ export default function TelemetryPropagatorPage() {
         <SimplexDiagram verdict={snap.amc_mode === "HI" ? "PROJECTED" : "AUTHORIZED"} />
       </section>
 
-      {/* Four Real-World Physical AI Problems Solved */}
+      {/* 4 Active QNX 8.0 Commercial Verticals + Honest Adoption Path */}
       <section className="space-y-3">
-        <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#8B95A7]">
-          Four Real-World Physical AI Hazards Eliminated Inside /dev/takt0
-        </h2>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#06B6D4]">
+            4 Commercial QNX 8.0 Ecosystem Verticals &amp; Realistic Adoption Path
+          </h2>
+          <span className="font-mono text-[11px] text-[#8B95A7]">
+            Day-1 QNX Everywhere Prototyping -&gt; Pre-Certification OEM R&amp;D Reference Architecture
+          </span>
+        </div>
+
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {FOUR_PROBLEMS.map((p) => (
-            <div key={p.num} className="panel p-4">
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-xs font-bold text-[#06B6D4]">{p.num}</span>
-                <h3 className="text-sm font-semibold text-[#E8EDF5]">{p.title}</h3>
+          {COMMERCIAL_VERTICALS.map((v) => (
+            <div key={v.vertical} className="panel p-4">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold text-[#E8EDF5]">{v.vertical}</h3>
+                <span className="rounded border border-[#222833] bg-[#090B0E] px-2 py-0.5 font-mono text-[10px] text-[#06B6D4]">
+                  QNX 8.0
+                </span>
               </div>
-              <p className="mt-2 text-xs text-[#E8EDF5]/90">{p.mechanism}</p>
-              <div className="mt-2 font-mono text-[11px] text-[#8B95A7]">Evidence: {p.proof}</div>
+              <div className="mt-1 font-mono text-[11px] text-[#F59E0B]">{v.ecosystem}</div>
+              <p className="mt-2 text-xs text-[#E8EDF5]/90">{v.useCase}</p>
+              <div className="mt-2 border-t border-[#222833] pt-2 text-[11px] text-[#8B95A7]">
+                <strong className="text-[#E8EDF5]">Users:</strong> {v.buyer}
+              </div>
+              <div className="mt-1 font-mono text-[11px] text-[#10B981]">Takt: {v.mechanism}</div>
             </div>
           ))}
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="panel p-4">
+            <div className="font-mono text-[11px] uppercase tracking-wider text-[#10B981]">
+              Day-1 Open-Source Adopters (Immediate)
+            </div>
+            <p className="mt-1.5 text-xs leading-relaxed text-[#8B95A7]">
+              <strong className="text-[#E8EDF5]">QNX Everywhere &amp; QNX Launchpad startups</strong> prototyping on
+              Raspberry Pi 5, x86, or QEMU, plus <strong className="text-[#E8EDF5]">University Robotics &amp; Embedded AI Labs</strong>{" "}
+              needing a real QNX 8.0 mixed-criticality and safe-set projection harness instead of Python-only scripts.
+            </p>
+          </div>
+          <div className="panel p-4">
+            <div className="font-mono text-[11px] uppercase tracking-wider text-[#06B6D4]">
+              Mid-Term OEM &amp; Tier-1 Evaluators (3–12 Months)
+            </div>
+            <p className="mt-1.5 text-xs leading-relaxed text-[#8B95A7]">
+              Safety regulations forbid dropping an uncertified open-source binary straight into a production car or
+              surgical robot. OEM R&amp;D teams adopt Takt as a <strong className="text-[#E8EDF5]">drop-in pre-certification reference architecture</strong>{" "}
+              to prove AI inference and hard real-time control safely share one QNX 8.0 node before committing budget to
+              ISO 26262 / IEC 62304 certification.
+            </p>
+          </div>
         </div>
       </section>
 

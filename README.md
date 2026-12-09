@@ -21,6 +21,28 @@ Takt eliminates the four runtime blockers preventing robotics, automotive SDV, m
 
 ---
 
+## Who Uses Takt: 3 Hands-On Engineers Across 4 Active QNX 8.0 Verticals
+
+Enterprise OEMs do not drop an uncertified open-source binary straight into a production car or surgical robot on day one—safety regulations forbid it. Instead, **two distinct groups adopt Takt**:
+- **Day-1 Open-Source Adopters (Immediate):** **QNX Everywhere / QNX Launchpad startups** prototyping on Raspberry Pi 5, x86, or QEMU, and **University Robotics & Embedded AI Labs** needing a real QNX 8.0 mixed-criticality and safe-set projection harness.
+- **Mid-Term OEM & Tier-1 R&D Evaluators (3–12 Months):** Engineering teams using Takt as a **drop-in pre-certification R&D reference architecture** inside the Functional Safety Island / Inside-Out Robot Safety layer to prove mixed-criticality AI safely shares one QNX 8.0 node before committing budget to formal ISO 26262 / IEC 62304 certification.
+
+### The 3 Engineers Who Touch Takt Every Day
+1. **ML / Perception Engineer:** Runs `tools/onnx2takt.py` and `tools/verify_parity.py` to compile a PyTorch/ONNX policy into a compact, bit-exact INT8 `.takt` binary without learning QNX IPC internals.
+2. **Embedded QNX Systems Engineer:** Links against `include/takt_abi.h`, binds `/dev/takt0` over `devctl()` and `shm_create_handle()`, configures `SCHED_FIFO` priorities, and locks UID ACLs via `procmgr_ability()`.
+3. **Safety & Verification Engineer:** Defines physical torque/steering/epoch bounds, stress-tests stale sensor frames and `slay -9` faults in the Operator Console, and exports raw `slog2` + `TraceEvent` evidence logs for safety case reviews.
+
+### 4 Commercial QNX 8.0 Verticals Mapped to Takt
+
+| Industry Vertical | Active QNX 8.0 Ecosystem Context | Hands-On Users | Concrete Takt Role |
+|---|---|---|---|
+| **Robotics & Humanoids** | QNX OS for Safety 8.0 + NVIDIA IGX Thor, Apex.OS on QNX 8.0, Kawada NEXTAGE | Robotics Systems Architects, Control Engineers, Functional Safety Leads | Run 200 Hz obstacle/balance reflexes alongside background planning agents without stalling motors or violating torque envelopes. |
+| **Automotive & Mobility (SDV / ADAS)** | BMW Neue Klasse, Vector/QNX Alloy Kore, Horizon Journey 6, NVIDIA DRIVE AGX Thor | ADAS Middleware Engineers, Cockpit/Domain Consolidation Teams | Isolate untrusted cockpit voice/agent apps from driver-monitoring or braking inference on one SoC via `shm_create_handle()` & UID ACLs. |
+| **Medical Devices** | 9 of top 10 medical OEMs, Kinova + QNX surgical robotics | Embedded Medical Firmware Engineers, Verification & Regulatory QA | Zero-allocation bedside waveform/alarm triage with monotonic `slog2` audit trails and deterministic Simplex HAC baselines. |
+| **Industrial Automation & Edge AI** | Factory PLCs, AMRs, air-gapped QNX + edge accelerators (e.g., Hailo-8) | OT/PLC Firmware Engineers, Industrial Edge Architects | Local predictive maintenance & fault detection with hard cycle deadlines and sub-second `ESRCH` / `takt_watch` respawn. |
+
+---
+
 ## Architecture Overview
 
 ```text

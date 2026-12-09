@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   DEFAULT_ROBOTICS_POLICY,
   PRESET_SCENARIOS,
@@ -8,6 +8,7 @@ import {
   parseOperatorIntent,
   type GuardEvalInput,
   type GuardEvalResult,
+  type GuardPolicy,
   type TaktAmcMode,
 } from "@/lib/taktEngine";
 import { SimplexDiagram } from "@/components/SimplexDiagram";
@@ -16,7 +17,6 @@ interface ChatEntry {
   id: number;
   prompt: string;
   input: GuardEvalInput;
-  result: GuardEvalResult;
 }
 
 const VERDICT_COLORS: Record<string, string> = {
@@ -27,35 +27,56 @@ const VERDICT_COLORS: Record<string, string> = {
 };
 
 export default function OperatorConsolePage() {
-  const initialInput = PRESET_SCENARIOS[0].input;
-  const initialResult = evaluateGuardrail(DEFAULT_ROBOTICS_POLICY, initialInput);
-
   const [history, setHistory] = useState<ChatEntry[]>([
     {
       id: 1,
       prompt: PRESET_SCENARIOS[0].prompt,
-      input: initialInput,
-      result: initialResult,
+      input: PRESET_SCENARIOS[0].input,
     },
   ]);
-  const [selected, setSelected] = useState<ChatEntry>(history[0]);
+  const [selectedId, setSelectedId] = useState<number>(1);
   const [amcMode, setAmcMode] = useState<TaktAmcMode>("LO");
   const [query, setQuery] = useState("");
   const [groqKey, setGroqKey] = useState("");
   const [showKeyBox, setShowKeyBox] = useState(false);
 
+  // Interactive Safety & Verification Engineer policy envelope controls
+  const [maxTorqueNm, setMaxTorqueNm] = useState(120);
+  const [uncertaintyNm, setUncertaintyNm] = useState(5);
+  const [maxSensorAgeMs, setMaxSensorAgeMs] = useState(20);
+  const [deadlineBudgetUs, setDeadlineBudgetUs] = useState(500);
+
+  const livePolicy: GuardPolicy = useMemo(
+    () => ({
+      ...DEFAULT_ROBOTICS_POLICY,
+      maxSensorAgeUs: maxSensorAgeMs * 1000,
+      deadlineBudgetUs,
+      actionMinMilli: [-450, 0, -maxTorqueNm * 1000, -500],
+      actionMaxMilli: [450, 1000, maxTorqueNm * 1000, 500],
+      uncertaintyMarginMilli: [25, 20, uncertaintyNm * 1000, 25],
+    }),
+    [maxTorqueNm, uncertaintyNm, maxSensorAgeMs, deadlineBudgetUs]
+  );
+
+  const evaluatedHistory = useMemo(
+    () =>
+      history.map((item) => ({
+        ...item,
+        result: evaluateGuardrail(livePolicy, item.input),
+      })),
+    [history, livePolicy]
+  );
+
+  const selected =
+    evaluatedHistory.find((e) => e.id === selectedId) ?? evaluatedHistory[evaluatedHistory.length - 1];
+
   const runScenario = (promptText: string, explicitInput?: GuardEvalInput) => {
     const inp = explicitInput ? { ...explicitInput } : parseOperatorIntent(promptText, amcMode);
-    const res = evaluateGuardrail(DEFAULT_ROBOTICS_POLICY, inp);
-    const entry: ChatEntry = {
-      id: Date.now(),
-      prompt: promptText,
-      input: inp,
-      result: res,
-    };
+    const res: GuardEvalResult = evaluateGuardrail(livePolicy, inp);
+    const id = Date.now();
     setAmcMode(res.amcModeAfter);
-    setHistory((prev) => [...prev, entry]);
-    setSelected(entry);
+    setHistory((prev) => [...prev, { id, prompt: promptText, input: inp }]);
+    setSelectedId(id);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -65,22 +86,60 @@ export default function OperatorConsolePage() {
     setQuery("");
   };
 
+  const exportAuditBundle = () => {
+    const bundle = {
+      device: "/dev/takt0",
+      policy: livePolicy,
+      captured_verdicts: evaluatedHistory.map((e) => ({
+        scenario: e.input.scenarioLabel,
+        uid: e.input.clientUid,
+        criticality: e.input.criticality,
+        verdict: e.result.verdict,
+        g_rob: e.result.gRob,
+        q_t_milli: e.result.robustMarginQMilli,
+        reasons: e.result.reasons,
+        proposed_milli: e.result.proposedMilli,
+        authorized_milli: e.result.authorizedMilli,
+        slog2: e.result.slog2Line,
+      })),
+    };
+    const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "takt_safety_audit_evidence.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   const activeColor = VERDICT_COLORS[selected.result.verdict] || "#06B6D4";
 
   return (
     <div className="space-y-4">
       <div className="panel flex flex-wrap items-center justify-between gap-3 p-4">
         <div>
+          <div className="font-mono text-[10px] uppercase tracking-wider text-[#06B6D4]">
+            Safety &amp; Verification Engineer Workbench
+          </div>
           <h1 className="font-mono text-base font-semibold text-[#E8EDF5]">
-            Takt Deterministic Operator Console &amp; Guardrail Lab
+            Takt Deterministic Operator Console &amp; Safe-Set Envelope Lab
           </h1>
           <p className="text-xs text-[#8B95A7]">
-            Natural-language intent parsing runs strictly outside the real-time loop. Action authorization executes the
-            bit-exact TypeScript port of <code className="text-[#06B6D4]">takt_simd_scalar.c</code> +{" "}
+            Tune physical bounds live, inject stale epochs / torque overruns / UID violations, and export structured{" "}
+            <code className="text-[#06B6D4]">slog2</code> evidence. Runs the bit-exact TypeScript port of{" "}
+            <code className="text-[#06B6D4]">takt_simd_scalar.c</code> +{" "}
             <code className="text-[#06B6D4]">core_rust/src/guard.rs</code>.
           </p>
         </div>
+
         <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
+          <button
+            type="button"
+            onClick={exportAuditBundle}
+            className="takt-transition rounded border border-[#10B981]/60 bg-[#10B981]/10 px-2.5 py-1 text-[11px] font-semibold text-[#10B981] hover:bg-[#10B981]/20"
+          >
+            Export Safety Evidence (.json)
+          </button>
           <button
             type="button"
             onClick={() => setShowKeyBox((v) => !v)}
@@ -88,7 +147,6 @@ export default function OperatorConsolePage() {
           >
             {groqKey ? "Groq Parser: Armed (Non-RT)" : "Optional LLM Intent Key"}
           </button>
-          <span className="text-[#8B95A7]">AMC Mode:</span>
           <button
             type="button"
             onClick={() => setAmcMode((m) => (m === "LO" ? "HI" : "LO"))}
@@ -99,7 +157,7 @@ export default function OperatorConsolePage() {
               backgroundColor: amcMode === "HI" ? "#F59E0B1A" : "#10B9811A",
             }}
           >
-            {amcMode === "HI" ? "HI (SHED LO)" : "LO (NOMINAL)"} — Toggle
+            AMC: {amcMode === "HI" ? "HI (SHED LO)" : "LO (NOMINAL)"}
           </button>
         </div>
       </div>
@@ -120,6 +178,73 @@ export default function OperatorConsolePage() {
           />
         </div>
       )}
+
+      {/* Interactive Policy Envelope Controls (DCMD_TAKT_SET_POLICY live preview) */}
+      <div className="panel grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 lg:grid-cols-4">
+        <label className="space-y-1 font-mono text-xs">
+          <div className="flex justify-between">
+            <span className="text-[#8B95A7]">Max Knee Torque</span>
+            <span className="text-[#06B6D4]">{maxTorqueNm} Nm</span>
+          </div>
+          <input
+            type="range"
+            min={60}
+            max={200}
+            step={5}
+            value={maxTorqueNm}
+            onChange={(e) => setMaxTorqueNm(Number(e.target.value))}
+            className="w-full accent-[#06B6D4]"
+          />
+        </label>
+
+        <label className="space-y-1 font-mono text-xs">
+          <div className="flex justify-between">
+            <span className="text-[#8B95A7]">Uncertainty Margin U_t</span>
+            <span className="text-[#F59E0B]">{uncertaintyNm} Nm</span>
+          </div>
+          <input
+            type="range"
+            min={0}
+            max={30}
+            step={1}
+            value={uncertaintyNm}
+            onChange={(e) => setUncertaintyNm(Number(e.target.value))}
+            className="w-full accent-[#F59E0B]"
+          />
+        </label>
+
+        <label className="space-y-1 font-mono text-xs">
+          <div className="flex justify-between">
+            <span className="text-[#8B95A7]">Max Sensor Epoch Age</span>
+            <span className="text-[#10B981]">{maxSensorAgeMs} ms</span>
+          </div>
+          <input
+            type="range"
+            min={5}
+            max={120}
+            step={5}
+            value={maxSensorAgeMs}
+            onChange={(e) => setMaxSensorAgeMs(Number(e.target.value))}
+            className="w-full accent-[#10B981]"
+          />
+        </label>
+
+        <label className="space-y-1 font-mono text-xs">
+          <div className="flex justify-between">
+            <span className="text-[#8B95A7]">Inference Deadline Budget</span>
+            <span className="text-[#EF4444]">{deadlineBudgetUs} us</span>
+          </div>
+          <input
+            type="range"
+            min={100}
+            max={1000}
+            step={50}
+            value={deadlineBudgetUs}
+            onChange={(e) => setDeadlineBudgetUs(Number(e.target.value))}
+            className="w-full accent-[#EF4444]"
+          />
+        </label>
+      </div>
 
       {/* Split-Pane Mission Control */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
@@ -147,14 +272,14 @@ export default function OperatorConsolePage() {
               Command &amp; Authorization Stream
             </div>
             <div className="max-h-[340px] space-y-2 overflow-y-auto pr-1">
-              {history.map((item) => {
+              {evaluatedHistory.map((item) => {
                 const c = VERDICT_COLORS[item.result.verdict] || "#06B6D4";
                 const isSel = item.id === selected.id;
                 return (
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => setSelected(item)}
+                    onClick={() => setSelectedId(item.id)}
                     className={`takt-transition w-full rounded border p-3 text-left ${
                       isSel
                         ? "border-[#06B6D4] bg-[#161B23]"
@@ -173,9 +298,7 @@ export default function OperatorConsolePage() {
                       </span>
                     </div>
                     <p className="mt-1 text-xs text-[#E8EDF5]">{item.prompt}</p>
-                    <p className="mt-1 font-mono text-[10px] text-[#8B95A7]">
-                      {item.result.reasons[0]}
-                    </p>
+                    <p className="mt-1 font-mono text-[10px] text-[#8B95A7]">{item.result.reasons[0]}</p>
                   </button>
                 );
               })}
@@ -248,10 +371,7 @@ export default function OperatorConsolePage() {
                 <div
                   className="mt-1 text-base font-bold"
                   style={{
-                    color:
-                      selected.input.sensorAgeUs > DEFAULT_ROBOTICS_POLICY.maxSensorAgeUs
-                        ? "#EF4444"
-                        : "#10B981",
+                    color: selected.input.sensorAgeUs > livePolicy.maxSensorAgeUs ? "#EF4444" : "#10B981",
                   }}
                 >
                   {(selected.input.sensorAgeUs / 1000).toFixed(1)} ms
@@ -281,17 +401,13 @@ export default function OperatorConsolePage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {DEFAULT_ROBOTICS_POLICY.actionNames.map((name, idx) => {
+                  {livePolicy.actionNames.map((name, idx) => {
                     const prop = selected.result.proposedMilli[idx];
                     const auth = selected.result.authorizedMilli[idx];
                     const diff = auth - prop;
-                    const effMin =
-                      DEFAULT_ROBOTICS_POLICY.actionMinMilli[idx] +
-                      DEFAULT_ROBOTICS_POLICY.uncertaintyMarginMilli[idx];
-                    const effMax =
-                      DEFAULT_ROBOTICS_POLICY.actionMaxMilli[idx] -
-                      DEFAULT_ROBOTICS_POLICY.uncertaintyMarginMilli[idx];
-                    const unit = DEFAULT_ROBOTICS_POLICY.actionUnits[idx];
+                    const effMin = livePolicy.actionMinMilli[idx] + livePolicy.uncertaintyMarginMilli[idx];
+                    const effMax = livePolicy.actionMaxMilli[idx] - livePolicy.uncertaintyMarginMilli[idx];
+                    const unit = livePolicy.actionUnits[idx];
                     return (
                       <tr key={name} className="border-b border-[#222833]/60">
                         <td className="py-2 pr-3 text-[#E8EDF5]">{name}</td>
