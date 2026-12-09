@@ -115,13 +115,11 @@ export function requantizeI32ToI8(
   return val;
 }
 
-let seqCounter = 100;
-
 export function evaluateGuardrail(
   policy: GuardPolicy,
-  input: GuardEvalInput
+  input: GuardEvalInput,
+  seq = 101
 ): GuardEvalResult {
-  seqCounter += 1;
   // Run exact Jacob-2018 integer requantization sample matching reflex_safety layer 0
   const sampleAcc = input.proposedMilli[2] * 3 + input.proposedMilli[0] * 17;
   const sampleQ8 = requantizeI32ToI8(sampleAcc, 1347126158, 7, -128, true);
@@ -140,7 +138,7 @@ export function evaluateGuardrail(
         proposedMilli: [...input.proposedMilli],
         authorizedMilli: [...input.prevAuthorizedMilli],
         aclAllowed: false,
-        slog2Line: `takt_audit[ERR] seq=${seqCounter} ACL_DENY SET_POLICY uid=${input.clientUid} -> EPERM`,
+        slog2Line: `takt_audit[ERR] seq=${seq} ACL_DENY SET_POLICY uid=${input.clientUid} -> EPERM`,
         quantizedCheck: { sampleAccI32: sampleAcc, requantizedI8: sampleQ8 },
       };
     }
@@ -158,7 +156,7 @@ export function evaluateGuardrail(
       proposedMilli: [...input.proposedMilli],
       authorizedMilli: [...input.prevAuthorizedMilli],
       aclAllowed: true,
-      slog2Line: `takt_audit[WARN] seq=${seqCounter} AMC_SHED_LO crit=LO mode=HI -> TAKT_ERR_SHED_LO`,
+      slog2Line: `takt_audit[WARN] seq=${seq} AMC_SHED_LO crit=LO mode=HI -> TAKT_ERR_SHED_LO`,
       quantizedCheck: { sampleAccI32: sampleAcc, requantizedI8: sampleQ8 },
     };
   }
@@ -193,7 +191,7 @@ export function evaluateGuardrail(
       proposedMilli: [...input.proposedMilli],
       authorizedMilli: [...policy.hacSafeActionMilli],
       aclAllowed: true,
-      slog2Line: `takt_audit[ERR] seq=${seqCounter} verdict=SIMPLEX_HAC reason=0x${mask.toString(16)} mode=${amcModeAfter} uid=${input.clientUid}`,
+      slog2Line: `takt_audit[ERR] seq=${seq} verdict=SIMPLEX_HAC reason=0x${mask.toString(16)} mode=${amcModeAfter} uid=${input.clientUid}`,
       quantizedCheck: { sampleAccI32: sampleAcc, requantizedI8: sampleQ8 },
     };
   }
@@ -258,7 +256,7 @@ export function evaluateGuardrail(
     proposedMilli: [...input.proposedMilli],
     authorizedMilli: auth,
     aclAllowed: true,
-    slog2Line: `takt_audit[${verdict === "AUTHORIZED" ? "INFO" : "WARN"}] seq=${seqCounter} verdict=${verdict} reason=0x${mask.toString(16)} q=${maxQ} mode=${amcModeAfter}`,
+    slog2Line: `takt_audit[${verdict === "AUTHORIZED" ? "INFO" : "WARN"}] seq=${seq} verdict=${verdict} reason=0x${mask.toString(16)} q=${maxQ} mode=${amcModeAfter}`,
     quantizedCheck: { sampleAccI32: sampleAcc, requantizedI8: sampleQ8 },
   };
 }
