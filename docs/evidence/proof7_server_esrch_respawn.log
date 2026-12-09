@@ -1,0 +1,13 @@
+--- Slaying taktd mid-stream ---
+--- Safety client ESRCH & Reconnect Log ---
+SAFETY_CLIENT_FAULT beat=23 errno=9(Bad file descriptor) -> ENTER_SAFE_STATE
+SAFETY_CLIENT_RECONNECTED beat=23 retries=1
+SAFETY_CLIENT_SUMMARY prio=60 ok=59 missed=0 esrch=1 reconnected=1 p50_cyc=125322 p95_cyc=653896 p99_cyc=1133872 max_cyc=1133872 p50_us=43 p95_us=225 p99_us=391 max_us=391 cps=2894618316
+--- Watchdog respawn log ---
+[takt_watch] spawned /tmp/takt/taktd pid=3112980 (respawns=0)
+[taktd] QNX 8.0 /dev/takt0 online (pid=3112980, simd=2, aps=0, static_arena=16781440 B)
+[takt_watch] taktd pid=3112980 died by signal=9 -> respawning in 50ms
+[takt_watch] spawned /tmp/takt/taktd pid=4235266 (respawns=1)
+[taktd] QNX 8.0 /dev/takt0 online (pid=4235266, simd=2, aps=0, static_arena=16781440 B)
+--- Post-respawn ping check ---
+TAKT_PING_OK input=42 reply=21621 (expected=21621)

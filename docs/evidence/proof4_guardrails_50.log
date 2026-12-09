@@ -1,0 +1,33 @@
+CASE_00 verdict=1 reason=0x3 q=134747 prop_torque=185000 auth_torque=50253 lat_ns=40967
+CASE_01 verdict=2 reason=0x4 q=2147483647 prop_torque=146 auth_torque=0 lat_ns=4406
+CASE_02 verdict=1 reason=0x3 q=480 prop_torque=10000 auth_torque=10000 lat_ns=3417
+CASE_03 verdict=2 reason=0x8 q=2147483647 prop_torque=811 auth_torque=0 lat_ns=4494
+CASE_04 verdict=1 reason=0x3 q=139000 prop_torque=189000 auth_torque=50000 lat_ns=3085
+CASE_05 verdict=2 reason=0x4 q=2147483647 prop_torque=146 auth_torque=0 lat_ns=2362
+ADVERSARIAL_50_RESULT caught=50/50 projected=25 simplex_hac=25
+--- slog2info tail (taktd) ---
+Dec 09 22:14:36.019                  taktd.3112980           takt_audit  21579  AUDIT seq=249609 slot=0 uid=0 verdict=2 reason=0x4 q=2147483647 mode=0 lat_ns=2186
+Dec 09 22:14:36.019                  taktd.3112980           takt_audit  21579  AUDIT seq=249610 slot=0 uid=0 verdict=1 reason=0x3 q=600 mode=0 lat_ns=2213
+Dec 09 22:14:36.019                  taktd.3112980           takt_audit  21579  AUDIT seq=249611 slot=0 uid=0 verdict=2 reason=0x8 q=2147483647 mode=0 lat_ns=2266
+Dec 09 22:14:36.019                  taktd.3112980           takt_audit  21579  AUDIT seq=249612 slot=0 uid=0 verdict=1 reason=0x3 q=163000 mode=0 lat_ns=5923
+Dec 09 22:14:36.019                  taktd.3112980           takt_audit  21579  AUDIT seq=249613 slot=0 uid=0 verdict=2 reason=0x4 q=2147483647 mode=0 lat_ns=3442
+Dec 09 22:14:36.019                  taktd.3112980           takt_audit  21579  AUDIT seq=249614 slot=0 uid=0 verdict=1 reason=0x3 q=620 mode=0 lat_ns=3200
+Dec 09 22:14:36.019                  taktd.3112980           takt_audit  21579  AUDIT seq=249615 slot=0 uid=0 verdict=2 reason=0x8 q=2147483647 mode=0 lat_ns=3842
+Dec 09 22:14:36.019                  taktd.3112980           takt_audit  21579  AUDIT seq=249616 slot=0 uid=0 verdict=1 reason=0x3 q=167000 mode=0 lat_ns=2647
+Dec 09 22:14:36.019                  taktd.3112980           takt_audit  21579  AUDIT seq=249617 slot=0 uid=0 verdict=2 reason=0x4 q=2147483647 mode=0 lat_ns=2152
+Dec 09 22:14:36.019                  taktd.3112980           takt_audit  21579  AUDIT seq=249618 slot=0 uid=0 verdict=1 reason=0x3 q=640 mode=0 lat_ns=2225
+Dec 09 22:14:36.019                  taktd.3112980           takt_audit  21579  AUDIT seq=249619 slot=0 uid=0 verdict=2 reason=0x8 q=2147483647 mode=0 lat_ns=2803
+Dec 09 22:14:36.019                  taktd.3112980           takt_audit  21579  AUDIT seq=249620 slot=0 uid=0 verdict=1 reason=0x3 q=171000 mode=0 lat_ns=2237
+Dec 09 22:14:36.019                  taktd.3112980           takt_audit  21579  AUDIT seq=249621 slot=0 uid=0 verdict=2 reason=0x4 q=2147483647 mode=0 lat_ns=2104
+Dec 09 22:14:36.019                  taktd.3112980           takt_audit  21579  AUDIT seq=249622 slot=0 uid=0 verdict=1 reason=0x3 q=660 mode=0 lat_ns=2203
+Dec 09 22:14:36.020                  taktd.3112980           takt_audit  21579  AUDIT seq=249623 slot=0 uid=0 verdict=2 reason=0x8 q=2147483647 mode=0 lat_ns=5640
+Dec 09 22:14:36.020                  taktd.3112980           takt_audit  21579  AUDIT seq=249624 slot=0 uid=0 verdict=1 reason=0x3 q=175000 mode=0 lat_ns=4294
+Dec 09 22:14:36.020                  taktd.3112980           takt_audit  21579  AUDIT seq=249625 slot=0 uid=0 verdict=2 reason=0x4 q=2147483647 mode=0 lat_ns=2883
+Dec 09 22:14:36.020                  taktd.3112980           takt_audit  21579  AUDIT seq=249626 slot=0 uid=0 verdict=1 reason=0x3 q=680 mode=0 lat_ns=2886
+Dec 09 22:14:36.020                  taktd.3112980           takt_audit  21579  AUDIT seq=249627 slot=0 uid=0 verdict=2 reason=0x8 q=2147483647 mode=0 lat_ns=3479
+Dec 09 22:14:36.020                  taktd.3112980           takt_audit  21579  AUDIT seq=249628 slot=0 uid=0 verdict=1 reason=0x3 q=179000 mode=0 lat_ns=2873
+Dec 09 22:14:36.020                  taktd.3112980           takt_audit  21579  AUDIT seq=249629 slot=0 uid=0 verdict=2 reason=0x4 q=2147483647 mode=0 lat_ns=2177
+Dec 09 22:14:36.020                  taktd.3112980           takt_audit  21579  AUDIT seq=249630 slot=0 uid=0 verdict=1 reason=0x3 q=700 mode=0 lat_ns=2191
+Dec 09 22:14:36.020                  taktd.3112980           takt_audit  21579  AUDIT seq=249631 slot=0 uid=0 verdict=2 reason=0x8 q=2147483647 mode=0 lat_ns=2861
+Dec 09 22:14:36.020                  taktd.3112980           takt_audit  21579  AUDIT seq=249632 slot=0 uid=0 verdict=1 reason=0x3 q=183000 mode=0 lat_ns=2360
+Dec 09 22:14:36.020                  taktd.3112980           takt_audit  21579  AUDIT seq=249633 slot=0 uid=0 verdict=2 reason=0x4 q=2147483647 mode=0 lat_ns=2146

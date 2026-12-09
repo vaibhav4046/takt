@@ -383,11 +383,11 @@ export default function TelemetryPropagatorPage() {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#E8EDF5]">
-                Verified INT8 Inference Cycle Distribution (reflex_safety.takt)
+                Verified QNX 8.0 Target Cycle Distribution (reflex_safety.takt)
               </h2>
               <p className="mt-0.5 text-xs text-[#8B95A7]">
-                10,000 consecutive inferences · Host x86_64 AVX2 (
-                {VERIFIED_HOST_EVIDENCE.models[0].throughputIps.toLocaleString()} infer/s)
+                5,000 on-target QNX 8.0 inferences · KVM AVX2 (
+                {VERIFIED_HOST_EVIDENCE.models[0].throughputIps.toLocaleString()} infer/s · {VERIFIED_HOST_EVIDENCE.qnxUname})
               </p>
             </div>
             <span className="rounded border border-[#222833] bg-[#090B0E] px-2 py-0.5 font-mono text-[11px] text-[#06B6D4]">
@@ -497,10 +497,11 @@ export default function TelemetryPropagatorPage() {
       <section className="panel p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#E8EDF5]">
-            Monotonic Audit Ledger Sample (host_e2e_test / slog2 takt_audit format)
+            Live QNX OS 8.0 QEMU Proof &amp; slog2info Capture (docs/evidence/proof1..7_*.log)
           </h2>
-          <span className="font-mono text-[11px] text-[#8B95A7]">
-            Active SHM Slots: {snap.active_shm_slots} (0 leaks verified)
+          <span className="font-mono text-[11px] text-[#10B981]">
+            7/7 Live Proofs Passed · Heap Flat {VERIFIED_HOST_EVIDENCE.qnxTargetMetrics.pidinHeapBefore10k} -&gt;{" "}
+            {VERIFIED_HOST_EVIDENCE.qnxTargetMetrics.pidinHeapAfter10k} · Active SHM: {snap.active_shm_slots}
           </span>
         </div>
         <pre className="overflow-x-auto rounded border border-[#222833] bg-[#090B0E] p-3 font-mono text-xs leading-relaxed text-[#10B981]">

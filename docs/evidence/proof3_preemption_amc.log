@@ -1,0 +1,9 @@
+--- Phase A: Unprioritized Contention Baseline (both Priority 15 on CPU 0, AMC LO) ---
+AMC_MODE_SET mode=LO
+SAFETY_CLIENT_SUMMARY prio=15 ok=150 missed=0 esrch=0 reconnected=0 p50_cyc=191856 p95_cyc=378916 p99_cyc=713646 max_cyc=795578 p50_us=66 p95_us=130 p99_us=246 max_us=274 cps=2894618316
+AGENT_CLIENT_DONE pid=3477528 prio=15 sent=114639 shed=0
+--- Phase B: Takt Isolated (Priority 60 SCHED_FIFO on CPU 0 + AMC HI Shedding) ---
+AMC_MODE_SET mode=HI
+SAFETY_CLIENT_SUMMARY prio=60 ok=150 missed=0 esrch=0 reconnected=0 p50_cyc=91458 p95_cyc=311122 p99_cyc=629324 max_cyc=655830 p50_us=31 p95_us=107 p99_us=217 max_us=226 cps=2894618316
+AGENT_CLIENT_DONE pid=3633176 prio=15 sent=124644 shed=124644
+AMC_MODE_SET mode=LO

@@ -8,7 +8,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+#ifdef __QNXNTO__
+#define _QNX_SOURCE
+#else
 #define _POSIX_C_SOURCE 200809L
+#endif
 
 #include "takt_abi.h"
 
@@ -25,6 +29,7 @@
 
 #ifdef __QNXNTO__
 #include <devctl.h>
+#include <sys/neutrino.h>
 #endif
 
 static uint64_t now_us(void) {
@@ -40,12 +45,19 @@ int main(int argc, char **argv) {
     int priority = 15;
     int cpu_stress = 0;
     int use_shm = 0;
+    int pin_cpu = -1;
 
     for (int i = 1; i < argc; ++i) {
         if (strcmp(argv[i], "--duration-ms") == 0 && i + 1 < argc) duration_ms = atoi(argv[++i]);
         else if (strcmp(argv[i], "--prio") == 0 && i + 1 < argc) priority = atoi(argv[++i]);
+        else if (strcmp(argv[i], "--cpu") == 0 && i + 1 < argc) pin_cpu = atoi(argv[++i]);
         else if (strcmp(argv[i], "--cpu-stress") == 0) cpu_stress = 1;
         else if (strcmp(argv[i], "--use-shm") == 0) use_shm = 1;
+    }
+
+    if (pin_cpu >= 0) {
+        unsigned runmask = 1u << (unsigned)pin_cpu;
+        ThreadCtl(_NTO_TCTL_RUNMASK, (void *)(uintptr_t)runmask);
     }
 
     if (priority > 0) {

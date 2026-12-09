@@ -13,6 +13,12 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+#ifdef __QNXNTO__
+#define _QNX_SOURCE
+#else
+#define _POSIX_C_SOURCE 200809L
+#endif
+
 #include "takt_abi.h"
 
 #include <fcntl.h>

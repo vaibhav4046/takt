@@ -1,0 +1,65 @@
+{"simd_detected": 2, "total_cases": 4600, "max_diff_sse41": 0, "max_diff_avx2": 0}
+{"model": "reflex_safety", "iters": 5000, "simd_backend": 2, "model_bytes": 4912, "arena_bytes": 128, "p50_ns": 747, "p95_ns": 849, "p99_ns": 888, "max_ns": 49516, "p50_cycles": 2260, "p95_cycles": 2528, "p99_cycles": 2652, "max_cycles": 143480, "throughput_ips": 1197265.3}
+{
+  "environment": "HOST_X86_64_WSL2_UBUNTU_24_04",
+  "note": "Verified natively on host x86_64 AVX2/SSE4.1 via gcc 13.3.0; run scripts/verify.sh on QNX 8.0 QEMU for target OS numbers.",
+  "zero_heap_alloc_symbols_verified": true,
+  "dot_kernel_parity": {
+    "simd_detected": 2,
+    "total_cases": 4600,
+    "max_diff_sse41": 0,
+    "max_diff_avx2": 0
+  },
+  "models": [
+    {
+      "model": "reflex_safety",
+      "vectors_tested": 1000,
+      "max_diff_py_vs_c_simd_q8": 0,
+      "max_diff_py_vs_c_simd_milli": 0,
+      "mae_vs_onnxruntime_fp32": 0.006021,
+      "max_abs_err_vs_onnxruntime_fp32": 0.04269,
+      "argmax_agreement_vs_onnxruntime": 0.989,
+      "host_x86_64_bench": {
+        "model": "reflex_safety",
+        "iters": 10000,
+        "simd_backend": 2,
+        "model_bytes": 4912,
+        "arena_bytes": 128,
+        "p50_ns": 955,
+        "p95_ns": 1865,
+        "p99_ns": 2137,
+        "max_ns": 95477,
+        "p50_cycles": 2910,
+        "p95_cycles": 5636,
+        "p99_cycles": 6460,
+        "max_cycles": 280215,
+        "throughput_ips": 889414.1
+      }
+    },
+    {
+      "model": "anomaly_triage",
+      "vectors_tested": 1000,
+      "max_diff_py_vs_c_simd_q8": 0,
+      "max_diff_py_vs_c_simd_milli": 0,
+      "mae_vs_onnxruntime_fp32": 0.01176,
+      "max_abs_err_vs_onnxruntime_fp32": 0.562873,
+      "argmax_agreement_vs_onnxruntime": 0.987,
+      "host_x86_64_bench": {
+        "model": "anomaly_triage",
+        "iters": 10000,
+        "simd_backend": 2,
+        "model_bytes": 3376,
+        "arena_bytes": 96,
+        "p50_ns": 558,
+        "p95_ns": 878,
+        "p99_ns": 1040,
+        "max_ns": 95580,
+        "p50_cycles": 1712,
+        "p95_cycles": 2678,
+        "p99_cycles": 3162,
+        "max_cycles": 280354,
+        "throughput_ips": 1511863.4
+      }
+    }
+  ]
+}

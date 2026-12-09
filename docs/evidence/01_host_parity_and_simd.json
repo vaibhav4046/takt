@@ -23,15 +23,15 @@
         "simd_backend": 2,
         "model_bytes": 4912,
         "arena_bytes": 128,
-        "p50_ns": 784,
-        "p95_ns": 1286,
-        "p99_ns": 1730,
-        "max_ns": 73304,
-        "p50_cycles": 2186,
-        "p95_cycles": 3556,
-        "p99_cycles": 4758,
-        "max_cycles": 197174,
-        "throughput_ips": 1079937.9
+        "p50_ns": 955,
+        "p95_ns": 1865,
+        "p99_ns": 2137,
+        "max_ns": 95477,
+        "p50_cycles": 2910,
+        "p95_cycles": 5636,
+        "p99_cycles": 6460,
+        "max_cycles": 280215,
+        "throughput_ips": 889414.1
       }
     },
     {
@@ -48,15 +48,15 @@
         "simd_backend": 2,
         "model_bytes": 3376,
         "arena_bytes": 96,
-        "p50_ns": 822,
-        "p95_ns": 1075,
-        "p99_ns": 1179,
-        "max_ns": 63066,
-        "p50_cycles": 2302,
-        "p95_cycles": 2996,
-        "p99_cycles": 3300,
-        "max_cycles": 169606,
-        "throughput_ips": 1124014.0
+        "p50_ns": 558,
+        "p95_ns": 878,
+        "p99_ns": 1040,
+        "max_ns": 95580,
+        "p50_cycles": 1712,
+        "p95_cycles": 2678,
+        "p99_cycles": 3162,
+        "max_cycles": 280354,
+        "throughput_ips": 1511863.4
       }
     }
   ]

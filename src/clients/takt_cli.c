@@ -13,7 +13,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+#ifdef __QNXNTO__
+#define _QNX_SOURCE
+#else
 #define _POSIX_C_SOURCE 200809L
+#endif
 
 #include "takt_abi.h"
 
@@ -254,11 +258,12 @@ static int cmd_shm_acl_test(int fd) {
            page->verdict, page->seq, page->latency_ns);
 
     /* 2. Fork an unprivileged child (UID 1000) to attack cross-client SHM & policy write */
+    fflush(stdout);
     pid_t pid = fork();
     if (pid == 0) {
-        if (setuid(1000) != 0) {
-            /* Fallback if non-root already */
-        }
+        close(fd);
+        setgid(1000);
+        setuid(1000);
         int cfd = open(TAKT_DEVICE_PATH, O_RDWR);
         int attack_shm = shm_open_handle((shm_handle_t)sreq.shm_handle, O_RDWR);
         int shm_err = (attack_shm < 0) ? errno : 0;
@@ -279,6 +284,7 @@ static int cmd_shm_acl_test(int fd) {
         printf("ATTACKER_RESULTS uid=%u cross_shm_errno=%d(%s) policy_write_rc=%d(%s) cross_infer_shm_rc=%d(%s)\n",
                (unsigned)geteuid(), shm_err, strerror(shm_err),
                pol_rc, strerror(pol_rc), steal_rc, strerror(steal_rc));
+        fflush(stdout);
         _exit((shm_err != 0 && pol_rc == EPERM && steal_rc == EACCES) ? 0 : 1);
     }
 

@@ -12,7 +12,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+#ifdef __QNXNTO__
+#define _QNX_SOURCE
+#else
 #define _POSIX_C_SOURCE 200809L
+#endif
 
 #include "takt_internal.h"
 
@@ -27,7 +31,10 @@
 #ifdef __QNXNTO__
 #include <sys/neutrino.h>
 #include <sys/procmgr.h>
+#if defined(__has_include) && __has_include(<sys/sched_aps.h>)
 #include <sys/sched_aps.h>
+#define TAKT_HAS_SCHED_APS_H 1
+#endif
 #endif
 
 takt_state_t g_takt;
@@ -41,6 +48,7 @@ static void handle_signal(int sig) {
 #ifdef __QNXNTO__
 
 static void configure_qnx_isolation(takt_state_t *st, int pin_cpu) {
+#ifdef TAKT_HAS_SCHED_APS_H
     /* 1. Probe QNX Adaptive Partitioning Scheduler (APS) */
     sched_aps_info aps_info;
     APS_INIT_DATA(&aps_info);
@@ -49,19 +57,20 @@ static void configure_qnx_isolation(takt_state_t *st, int pin_cpu) {
         takt_audit_log(st, 0u, "APS_ACTIVE partitions=%u window_ms=%u",
                        (unsigned)aps_info.num_partitions,
                        (unsigned)aps_info.windowsize_ms);
-    } else {
-        /* Patched fallback per docs/SPEC.md Sec. 4: SCHED_FIFO + RUNMASK pinning */
-        st->aps_active = 0u;
-        if (pin_cpu >= 0) {
-            unsigned runmask = 1u << (unsigned)pin_cpu;
-            if (ThreadCtl(_NTO_TCTL_RUNMASK, (void *)(uintptr_t)runmask) == 0) {
-                takt_audit_log(st, 0u, "APS_ABSENT(errno=%d) -> RUNMASK_PINNED cpu=%d", errno, pin_cpu);
-            } else {
-                takt_audit_log(st, 1u, "APS_ABSENT(errno=%d) -> SCHED_FIFO_ONLY", errno);
-            }
+        return;
+    }
+#endif
+    /* Patched fallback per docs/SPEC.md Sec. 4: SCHED_FIFO + RUNMASK pinning */
+    st->aps_active = 0u;
+    if (pin_cpu >= 0) {
+        unsigned runmask = 1u << (unsigned)pin_cpu;
+        if (ThreadCtl(_NTO_TCTL_RUNMASK, (void *)(uintptr_t)runmask) == 0) {
+            takt_audit_log(st, 0u, "APS_ABSENT -> RUNMASK_PINNED cpu=%d", pin_cpu);
         } else {
-            takt_audit_log(st, 0u, "APS_ABSENT(errno=%d) -> SCHED_FIFO_PRIORITY_INHERIT", errno);
+            takt_audit_log(st, 1u, "APS_ABSENT(errno=%d) -> SCHED_FIFO_ONLY", errno);
         }
+    } else {
+        takt_audit_log(st, 0u, "APS_ABSENT -> SCHED_FIFO_PRIORITY_INHERIT");
     }
 }
 

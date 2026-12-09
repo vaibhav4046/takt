@@ -1,0 +1,3 @@
+SHM_HANDLE_ISSUED pid=3874839 handle=0x3
+OWNER_SHM_INFER_OK verdict=0 seq=249634 lat_ns=15218
+ATTACKER_RESULTS uid=1000 cross_shm_errno=3(No such process) policy_write_rc=1(Operation not permitted) cross_infer_shm_rc=13(Permission denied)

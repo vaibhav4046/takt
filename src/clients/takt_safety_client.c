@@ -9,7 +9,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+#ifdef __QNXNTO__
+#define _QNX_SOURCE
+#else
 #define _POSIX_C_SOURCE 200809L
+#endif
 
 #include "takt_abi.h"
 
@@ -48,12 +52,19 @@ int main(int argc, char **argv) {
     int period_us = 5000;
     int priority = 60;
     int reconnect_mode = 0;
+    int pin_cpu = -1;
 
     for (int i = 1; i < argc; ++i) {
         if (strcmp(argv[i], "--count") == 0 && i + 1 < argc) count = atoi(argv[++i]);
         else if (strcmp(argv[i], "--period-us") == 0 && i + 1 < argc) period_us = atoi(argv[++i]);
         else if (strcmp(argv[i], "--prio") == 0 && i + 1 < argc) priority = atoi(argv[++i]);
+        else if (strcmp(argv[i], "--cpu") == 0 && i + 1 < argc) pin_cpu = atoi(argv[++i]);
         else if (strcmp(argv[i], "--reconnect") == 0) reconnect_mode = 1;
+    }
+
+    if (pin_cpu >= 0) {
+        unsigned runmask = 1u << (unsigned)pin_cpu;
+        ThreadCtl(_NTO_TCTL_RUNMASK, (void *)(uintptr_t)runmask);
     }
 
     if (priority > 0) {
@@ -149,10 +160,10 @@ int main(int argc, char **argv) {
                "p50_us=%" PRIu64 " p95_us=%" PRIu64 " p99_us=%" PRIu64 " max_us=%" PRIu64 " cps=%" PRIu64 "\n",
                priority, ok_beats, missed_beats, esrch_events, reconnected,
                p50, p95, p99, mx,
-               (p50 * 1000000ULL) / cps,
-               (p95 * 1000000ULL) / cps,
-               (p99 * 1000000ULL) / cps,
-               (mx  * 1000000ULL) / cps,
+               (uint64_t)((p50 * 1000000ULL) / cps),
+               (uint64_t)((p95 * 1000000ULL) / cps),
+               (uint64_t)((p99 * 1000000ULL) / cps),
+               (uint64_t)((mx  * 1000000ULL) / cps),
                cps);
     }
 

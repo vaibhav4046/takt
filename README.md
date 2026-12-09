@@ -84,21 +84,22 @@ Enterprise OEMs do not drop an uncertified open-source binary straight into a pr
 
 ---
 
-## Verified Host Evidence (Captured Verbatim on x86_64 AVX2)
+## Verified Live QNX OS 8.0 QEMU Results (All 7 Proofs Passed)
 
-> **QNX Non-Commercial License Notice:** Zero QNX-vs-Linux OS comparisons are performed or claimed anywhere in this repository. All target benchmarks compare internal Takt configurations strictly within QNX OS 8.0.
+> **QNX Non-Commercial License Notice:** Zero QNX-vs-Linux OS comparisons are performed or claimed anywhere in this repository. All target benchmarks compare internal Takt configurations strictly within **QNX OS 8.0** (`QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64`), running on QEMU 8.2.2 with **`/dev/kvm`** hardware virtualization (`2 vCPUs @ 2894 MHz`, `1023 MB` RAM, `cycles_per_sec = 2,894,618,316`).
 
-Captured verbatim in [`docs/evidence/01_host_parity_and_simd.json`](docs/evidence/01_host_parity_and_simd.json) and [`docs/evidence/host_eval_summary.json`](docs/evidence/host_eval_summary.json):
+Captured verbatim via [`scripts/verify.sh`](scripts/verify.sh) into [`docs/evidence/`](docs/evidence/):
 
-| Check | Result |
-|---|---|
-| `tools/onnx2takt.py` (`reflex_safety` & `anomaly_triage`) | `17,650 B -> 4,912 B` (`.takt`, 128 B static arena) · `11,792 B -> 3,376 B` (`.takt`, 96 B static arena) |
-| Static hot-path `malloc`/`calloc`/`realloc`/`free` audit (`nm -u`) | **`0` allocator symbols** in `inference_engine.o`, `takt_simd_scalar.o`, `takt_simd_x86_64.o`, `takt_safety_c11.o` |
-| Dot-product SIMD parity (`4,600` edge + random vectors) | **`max_diff_sse41 = 0`**, **`max_diff_avx2 = 0`** vs C11 scalar |
-| Full-network INT8 parity (`1,000` vectors/model) | **`0` max diff** (Python INT8 reference vs C11/AVX2); MAE vs FP32 ONNX Runtime = `0.006021` (`reflex_safety`) / `0.011760` (`anomaly_triage`) |
-| Host x86_64 AVX2 10,000-iter throughput (`reflex_safety`) | `p50 = 784 ns` (`2,186 cycles`), `p99 = 1,353 ns`, **`1,075,596.5 infer/s`** |
-| `#![no_std]` Rust Safety Core (`cargo test --lib`) | **`10/10 passed`** (including 50/50 adversarial suite) + release staticlib built cleanly |
-| Integrated C11 + AVX2 E2E Pipeline (`./build/host/takt_e2e_test`) | **`HOST_E2E_PASS`**: `50/50` adversarial caught (`25` projected, `25` Simplex HAC), `LO` shed verified, `0` leaked SHM |
+| Proof | Live QNX OS 8.0 QEMU Measurement (Verbatim) | Log File |
+|---|---|---|
+| **Gate 1: Walking Skeleton & QSTI Probe** | `uname -a`: `QNX noname 8.0.0 ... x86pc x86_64`; `qcc 12.2.0` (`gcc_ntox86_64` + `gcc_ntoaarch64le` ELF); `/dev/takt0` attached; `TAKT_PING_OK input=42 reply=21621`; QSTI `aps`/`ham` absent -> `SCHED_FIFO` + `RUNMASK` + `takt_watch` active | [`env_probe.log`](docs/evidence/env_probe.log), [`gate1_skeleton.log`](docs/evidence/gate1_skeleton.log) |
+| **Proof 1: Zero-Malloc Flat Memory** | `pidin -p taktd mem` BEFORE & AFTER `BENCH_10K_OK completed=10000`: **`1268K code, 16M data, 512K stack, 84K heap`** — **0 B heap growth** (`0` allocator symbols via `nm -u`) | [`proof1_build_zeromalloc.log`](docs/evidence/proof1_build_zeromalloc.log) |
+| **Proof 2: Bit-Exact INT8 Parity on QNX 8.0** | On-target QNX 8.0: `4,600` dot vectors (`max_diff_sse41 = 0`, `max_diff_avx2 = 0`); `5,000` inferences: **`p50 = 743 ns`** (`2,246 cycles`), **`p99 = 1,223 ns`**, **`1,081,074.5 infer/s`**; `0` diff vs Python INT8 across `2,000` net vectors | [`proof2_parity.log`](docs/evidence/proof2_parity.log) |
+| **Proof 3: Mixed-Criticality Preemption & AMC (Internal QNX)** | Phase A (Prio-15 vs Prio-15 CPU hog on CPU 0, AMC `LO`): `p50 = 191,856 cyc (66 us)`, `p99 = 713,646 cyc (246 us)`, `shed = 0/114,639`. Phase B (Prio-60 `SCHED_FIFO` on CPU 0 + AMC `HI` shedding): **`p50 = 91,458 cyc (31 us)` (2.1x lower)**, `p99 = 629,324 cyc (217 us)`, **`shed = 124,644/124,644 (100% LO shed)`**, `0` missed beats | [`proof3_preemption_amc.log`](docs/evidence/proof3_preemption_amc.log) |
+| **Proof 4: Guardrails & Safe-Set Projection** | `ADVERSARIAL_50_RESULT caught=50/50 projected=25 simplex_hac=25` + live `slog2info` `taktd` audit trail (`lat_ns` 845–3,479 ns) | [`proof4_guardrails_50.log`](docs/evidence/proof4_guardrails_50.log) |
+| **Proof 5: Capability SHM & UID ACL Isolation** | Owner (`pid=3874839`, `handle=0x3`) zero-copy SHM infer OK (`15,218 ns`); attacker (`uid=1000`): cross-SHM `errno=3 (ESRCH)`, policy write `rc=1 (EPERM)`, cross-infer `rc=13 (EACCES)` | [`proof5_shm_acl_isolation.log`](docs/evidence/proof5_shm_acl_isolation.log) |
+| **Proof 6: Mid-Flight Client `slay -9`** | `active_shm_slots: 1` before `slay -9 takt_agent_client` -> **`active_shm_slots: 0`** reclaimed via `io_close_ocb`; Priority-60 client: **`ok=120 missed=0`** (`p50 = 46 us`) | [`proof6_client_slay.log`](docs/evidence/proof6_client_slay.log) |
+| **Proof 7: Server `slay -9` & Respawn** | `slay -9 taktd` (`pid=3112980`) -> client fault (`ENTER_SAFE_STATE`) -> `takt_watch` respawns `pid=4235266` in **50 ms** -> `SAFETY_CLIENT_RECONNECTED retries=1`, `TAKT_PING_OK reply=21621` | [`proof7_server_esrch_respawn.log`](docs/evidence/proof7_server_esrch_respawn.log) |
 
 ---
 

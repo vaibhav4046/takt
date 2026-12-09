@@ -1,0 +1,28 @@
+=== TIMESTAMP ===
+2026-12-09T22:14:27Z
+=== qcc -V ===
+cc: targets available in /root/qnx800/host/linux/x86_64/etc/qcc:
+	12.2.0,gcc_ntoaarch64le_gpp
+	12.2.0,gcc_ntox86_64_cxx
+	12.2.0,gcc_ntoaarch64le_cxx
+	12.2.0,gcc_ntox86_64_gpp
+	12.2.0,gcc_ntox86_64	(default)
+	12.2.0,gcc_ntoaarch64le
+=== file build/qnx_x86_64/taktd ===
+/mnt/c/Users/lalwa/.gemini/antigravity/scratch/takt/build/qnx_x86_64/taktd: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=f6ddba643d56c1a5d9458636f44cb492, with debug_info, not stripped
+=== file build/qnx_aarch64le/taktd ===
+/mnt/c/Users/lalwa/.gemini/antigravity/scratch/takt/build/qnx_aarch64le/taktd: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=8aa21c52ef601c9d8918a401a458a384, with debug_info, not stripped
+=== SAFETY CORE MODE ===
+USE_RUST_CORE=0
+=== GUEST uname -a ===
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+=== GUEST pidin info ===
+CPU:X86_64 Release:8.0.0  FreeMem:836MB/1023MB BootTime:Dec 09 22:11:58 UTC 2026
+Processes: 23, Threads: 116
+Processor1: 590510 Intel 686 F6M151S2 2894MHz FPU 
+Processor2: 590510 Intel 686 F6M151S2 2894MHz FPU 
+=== GUEST aps show ===
+sh: aps: cannot execute - No such file or directory
+APS_NOT_IN_IFS
+=== GUEST ham check ===
+HAM_NOT_RUNNING_USING_TAKT_WATCH

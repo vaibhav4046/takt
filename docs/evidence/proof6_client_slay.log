@@ -1,0 +1,6 @@
+--- Telemetry active_shm_slots BEFORE slay -9 ---
+  "active_shm_slots": 1,
+--- Executing slay -9 takt_agent_client ---
+--- Telemetry active_shm_slots AFTER slay -9 (must reclaim to 0) ---
+  "active_shm_slots": 0,
+SAFETY_CLIENT_SUMMARY prio=60 ok=120 missed=0 esrch=0 reconnected=0 p50_cyc=134752 p95_cyc=251346 p99_cyc=547504 max_cyc=823997 p50_us=46 p95_us=86 p99_us=189 max_us=284 cps=2894618316

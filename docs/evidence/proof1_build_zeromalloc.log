@@ -1,0 +1,46 @@
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+cc: targets available in /root/qnx800/host/linux/x86_64/etc/qcc:
+	12.2.0,gcc_ntoaarch64le_gpp
+	12.2.0,gcc_ntox86_64_cxx
+	12.2.0,gcc_ntoaarch64le_cxx
+	12.2.0,gcc_ntox86_64_gpp
+	12.2.0,gcc_ntox86_64	(default)
+	12.2.0,gcc_ntoaarch64le
+/mnt/c/Users/lalwa/.gemini/antigravity/scratch/takt/build/qnx_x86_64/taktd: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=f6ddba643d56c1a5d9458636f44cb492, with debug_info, not stripped
+--- pidin mem BEFORE 10,000 inferences ---
+     pid tid name                         prio STATE                      code  data        stack
+ 3112980   1 tmp/takt/taktd                10r RECEIVE                   1268K   16M    512K/512K
+             taktd                         @55b150d000                  24K  8192
+             ldqnx-64.so.2                 @1ff26c5000                 224K   12K
+             libslog2.so.1                 @1ff2701000                  20K  4096
+             libm.so.3                     @1ff2708000                 220K  4096
+             libc.so.6                     @1ff2741000                 668K  8192
+             libgcc_s.so.1                 @1ff27f4000                 112K  4096
+             **zero ELF**                  @1ff2700000 (       0)            4096
+             **zero ELF**                  @1ff2706000 (       0)            4096
+             **zero ELF**                  @1ff273f000 (       0)            4096
+             **zero ELF**                  @1ff27e8000 (       0)             16K
+             **zero ELF**                  @1ff27ee000 (       0)             24K
+             **zero ELF**                  @1ff2810000 (       0)            4096
+             **heap**                      @3905b7e000 (       0)             84K
+             /shmem/slogger2/taktd.3112980 @4e4df88000 (       0)             20K
+             **zero ELF**                  @55b1515000 (       0)             16M
+BENCH_10K_OK completed=10000 last_cycles=2568 last_ns=887
+--- pidin mem AFTER 10,000 inferences ---
+     pid tid name                         prio STATE                      code  data        stack
+ 3112980   1 tmp/takt/taktd                10r RECEIVE                   1268K   16M    512K/512K
+             taktd                         @55b150d000                  24K  8192
+             ldqnx-64.so.2                 @1ff26c5000                 224K   12K
+             libslog2.so.1                 @1ff2701000                  20K  4096
+             libm.so.3                     @1ff2708000                 220K  4096
+             libc.so.6                     @1ff2741000                 668K  8192
+             libgcc_s.so.1                 @1ff27f4000                 112K  4096
+             **zero ELF**                  @1ff2700000 (       0)            4096
+             **zero ELF**                  @1ff2706000 (       0)            4096
+             **zero ELF**                  @1ff273f000 (       0)            4096
+             **zero ELF**                  @1ff27e8000 (       0)             16K
+             **zero ELF**                  @1ff27ee000 (       0)             24K
+             **zero ELF**                  @1ff2810000 (       0)            4096
+             **heap**                      @3905b7e000 (       0)             84K
+             /shmem/slogger2/taktd.3112980 @4e4df88000 (       0)             20K
+             **zero ELF**                  @55b1515000 (       0)             16M

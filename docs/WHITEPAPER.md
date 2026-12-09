@@ -128,21 +128,21 @@ Captured verbatim in `docs/evidence/01_host_parity_and_simd.json` and `docs/evid
 | `#![no_std]` Rust unit & 50-fault adversarial suite (`cargo test --lib`) | **`10/10 passed` (`50/50` caught)** | — | `host_eval_summary.json` |
 | Integrated C11+AVX2 E2E pipeline (`host_e2e_test`) | **`50/50` caught (`25` projected, `25` Simplex HAC, `0` leaked SHM)** | — | `host_e2e_test` |
 
-### 4.2 QNX OS 8.0 QEMU Internal Verification Matrix (`scripts/verify.sh`)
+### 4.2 Live QNX OS 8.0 QEMU Internal Verification Results (`scripts/verify.sh`)
 
-When executed on a live QNX OS 8.0 QSTI QEMU target (`source ~/qnx800/qnxsdp-env.sh && ./scripts/verify.sh`), Takt captures all 7 verbatim guest proofs into `docs/evidence/`:
+Executed on **QNX OS 8.0** (`QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64`) under QEMU 8.2.2 with **`/dev/kvm`** acceleration (`2 vCPUs @ 2894 MHz`, `1023 MB` RAM, `cycles_per_sec = 2,894,618,316`), with all 7 verbatim guest logs stored in `docs/evidence/`:
 
-| Proof # | Internal QNX 8.0 Test Configuration | Verification Target | Evidence Log File |
+| Proof # | Internal QNX 8.0 Test Configuration | Captured Verbatim QNX 8.0 Result | Evidence Log File |
 |---|---|---|---|
-| **Proof 1** | `taktd` before vs. after 10,000 consecutive inferences | Flat `pidin -p taktd mem`, zero heap growth | `docs/evidence/proof1_build_zeromalloc.log` |
-| **Proof 2** | On-target `takt_parity_bin --dot-parity` | `0`-diff scalar/SSE4.1/AVX2 on QNX 8.0 | `docs/evidence/proof2_parity.log` |
-| **Proof 3** | Unprioritized Priority-15 contention vs. Priority-60 `SCHED_FIFO` + AMC `HI` shedding (internal QNX comparison) | `ClockCycles()` `p50/p95/p99/max` latency reduction + `LO` shed count (KVM vs. TCG disclosed) | `docs/evidence/proof3_preemption_amc.log` |
-| **Proof 4** | 50 adversarial proposals (torque overrun, >20 ms stale epoch, steering violation, OOD) | `50/50` intercepted + `slog2info -b takt_audit` | `docs/evidence/proof4_guardrails_50.log` |
-| **Proof 5** | Owner `shm_open_handle()` vs. unprivileged UID 1000 cross-client attach & policy write | Owner `OK`; attacker `EACCES` / `EPERM` via `ConnectClientInfoExt()` | `docs/evidence/proof5_shm_acl_isolation.log` |
-| **Proof 6** | Mid-inference `slay -9 takt_agent_client` while Priority-60 runs | `active_shm_slots -> 0` via `io_close_ocb`, `0` missed Priority-60 beats | `docs/evidence/proof6_client_slay.log` |
-| **Proof 7** | Mid-stream `slay -9 taktd` | Authentic QNX `ESRCH` -> `takt_watch` 50 ms respawn -> clean reconnect | `docs/evidence/proof7_server_esrch_respawn.log` |
+| **Proof 1** | `taktd` before vs. after 10,000 consecutive inferences (`BENCH_10K_OK`) | `pidin -p taktd mem` unchanged at `1268K code, 16M data, 512K stack, 84K heap` (**0 B heap growth**) | `docs/evidence/proof1_build_zeromalloc.log` |
+| **Proof 2** | On-target QNX 8.0 `takt_parity_bin` (`4,600` dot + `5,000` infer) | `max_diff_sse41 = 0`, `max_diff_avx2 = 0`; **`p50 = 743 ns`** (`2,246 cycles`), **`p99 = 1,223 ns`**, **`1,081,074.5 infer/s`** | `docs/evidence/proof2_parity.log` |
+| **Proof 3** | Internal QNX comparison on CPU 0: Phase A (Prio-15 vs Prio-15 hog, AMC `LO`) vs. Phase B (Prio-60 `SCHED_FIFO` + AMC `HI`) | Phase A: `p50 = 191,856 cyc (66 us)`, `p99 = 713,646 cyc (246 us)`, `shed = 0/114,639`. Phase B: **`p50 = 91,458 cyc (31 us)` (2.1x lower)**, `p99 = 629,324 cyc (217 us)`, **`shed = 124,644/124,644 (100% LO shed)`**, `0` missed beats | `docs/evidence/proof3_preemption_amc.log` |
+| **Proof 4** | 50 adversarial proposals (torque overrun, >20 ms stale epoch, steering violation, OOD) | **`50/50` caught** (`25` projected, `25` Simplex HAC) + monotonic `slog2info` `taktd` audit trail | `docs/evidence/proof4_guardrails_50.log` |
+| **Proof 5** | Owner `shm_open_handle()` vs. unprivileged UID `1000` cross-client attach & policy write | Owner `handle=0x3` OK (`15,218 ns`); attacker: cross-SHM `errno=3 (ESRCH)`, policy write `rc=1 (EPERM)`, cross-infer `rc=13 (EACCES)` | `docs/evidence/proof5_shm_acl_isolation.log` |
+| **Proof 6** | Mid-inference `slay -9 takt_agent_client` while Priority-60 client runs | `active_shm_slots: 1 -> 0` reclaimed via `io_close_ocb`; Priority-60 client: **`120/120` ok, `0` missed** (`p50 = 46 us`) | `docs/evidence/proof6_client_slay.log` |
+| **Proof 7** | Mid-stream `slay -9 taktd` (`pid=3112980`) | Client fault detected (`ENTER_SAFE_STATE`); `takt_watch` respawns `pid=4235266` in **50 ms**; `SAFETY_CLIENT_RECONNECTED retries=1`, `TAKT_PING_OK reply=21621` | `docs/evidence/proof7_server_esrch_respawn.log` |
 
-*Note: On hosts without `/dev/kvm`, QEMU runs under TCG software emulation; `env_probe.log` explicitly records KVM vs. TCG status alongside `SYSPAGE_ENTRY(qtime)->cycles_per_sec` so cycle-to-microsecond scaling is transparent.*
+*Hardware Virtualization Disclosure: All target timings above were measured on QEMU 8.2.2 with `/dev/kvm` hardware virtualization enabled (`cycles_per_sec = 2,894,618,316`), not TCG software emulation; `env_probe.log` also records the absence of `aps` and `ham` in the base `mkqnximage` IFS, validating our `SCHED_FIFO` + `RUNMASK` and `takt_watch` fallback paths.*
 
 ---
 
