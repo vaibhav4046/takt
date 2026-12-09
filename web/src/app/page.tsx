@@ -6,122 +6,104 @@ import { TaktExplodedStack3D } from "@/components/TaktExplodedStack3D";
 import { TaktHardwareStage3D } from "@/components/TaktHardwareStage3D";
 import { VERIFIED_HOST_EVIDENCE } from "@/data/verified_evidence";
 
-type BaselineKey = "preemption" | "parity" | "isolation";
+type BaselineKey = "load" | "memory" | "security";
 
 interface HighlightSlide {
   id: string;
-  eyebrow: string;
+  image: string;
+  alt: string;
   leadBold: string;
   leadBody: string;
-  metric: string;
-  unit: string;
-  accent: string;
 }
 
 const HIGHLIGHT_SLIDES: HighlightSlide[] = [
   {
-    id: "int8-kernel",
-    eyebrow: "Integer-Arithmetic-Only Compute",
-    leadBold: "743 ns median inference inside QNX 8.0.",
+    id: "silicon",
+    image: "/images/highlight-silicon.jpg",
+    alt: "Macro studio photograph of a dark matte silicon processor die on black ceramic substrate",
+    leadBold: "743 nanoseconds.",
     leadBody:
-      "PyTorch and ONNX models compile offline into flat .takt binaries with pre-planned static arenas and CPUID-dispatched AVX2/SSE4.1 integer dot products.",
-    metric: "743",
-    unit: "ns p50 (2,246 cycles)",
-    accent: "#67e8f9",
+      "Models run directly in integer math on QNX 8.0 — no Python, no cloud, no hidden pauses.",
   },
   {
-    id: "amc-preemption",
-    eyebrow: "Burns-Davis Mixed Criticality",
-    leadBold: "Priority-60 reflex loops never starve.",
+    id: "robotics",
+    image: "/images/highlight-robotics.jpg",
+    alt: "Macro studio photograph of a brushed titanium and matte carbon robotic actuator joint",
+    leadBold: "Safety always runs first.",
     leadBody:
-      "When contention spikes on CPU-0, Takt executes a LO-to-HI criticality mode switch that sheds Priority-15 noisy agent traffic at the resource manager gate.",
-    metric: "100%",
-    unit: "HI-mode agent shedding (124,644 / 124,644)",
-    accent: "#2997ff",
+      "When the CPU gets busy, background tasks step aside so critical control loops finish on time.",
   },
   {
-    id: "safe-set",
-    eyebrow: "OS-Boundary Action Authorization",
-    leadBold: "50 out of 50 adversarial payloads intercepted.",
+    id: "automotive",
+    image: "/images/highlight-automotive.jpg",
+    alt: "Macro studio photograph of a matte anodized autonomous optical sensor assembly",
+    leadBold: "Unsafe commands stop here.",
     leadBody:
-      "Torque overruns, stale sensor epochs (>20 ms), and deadline overruns are projected onto verified safe sets or switched atomically to the Simplex HAC controller.",
-    metric: "50/50",
-    unit: "25 projected + 25 Simplex HAC",
-    accent: "#00d959",
+      "If a model asks for too much force, or sensor data arrives late, Takt clamps the output or switches to a safe fallback.",
   },
   {
-    id: "capability-shm",
-    eyebrow: "Capability Zero-Copy & Recovery",
-    leadBold: "Zero leaked SHM across slay -9 crashes.",
+    id: "medical",
+    image: "/images/highlight-medical.jpg",
+    alt: "Macro studio photograph of a surgical stainless steel and matte charcoal medical enclosure",
+    leadBold: "Built to survive crashes.",
     leadBody:
-      "Client tensors live in capability-scoped shm_create_handle() pages verified by ConnectClientInfoExt(). Killing taktd triggers ESRCH and 50 ms watchdog respawn.",
-    metric: "50",
-    unit: "ms auto-respawn + 0 missed P60 beats",
-    accent: "#a5b4fc",
+      "Every app stays in its own protected memory. Even if the service is killed, it restarts in 50 ms.",
   },
 ];
 
-const ENGINEER_CARDS = [
+const TEAM_CARDS = [
   {
-    id: "ml",
-    role: "ML & Perception Engineer",
-    headline: "From PyTorch/ONNX to static .takt in one command.",
+    id: "ai",
+    role: "AI Engineers",
+    headline: "Export models once. Verify every output.",
     summary:
-      "Quantize models with Jacob et al. dyadic scaling and verify 0-diff int32 accumulator parity without touching QNX C IPC code.",
-    detail:
-      "tools/onnx2takt.py exports flat 4,912-byte mmap binaries with compile-time arena bounds (128 B for reflex_safety) and SHA-256 manifests. tools/verify_parity.py asserts 0-diff across 4,600 randomized vectors before deployment.",
+      "Convert PyTorch and ONNX networks into compact integer models with zero-difference numeric verification.",
     command: "python3 tools/onnx2takt.py && python3 tools/verify_parity.py",
+    detail:
+      "Produces a flat 4,912-byte .takt binary with a compile-time 128-byte working arena and SHA-256 checksum.",
   },
   {
-    id: "qnx",
-    role: "Embedded QNX Engineer",
-    headline: "Drop-in /dev/takt0 devctl() & zero-copy SHM.",
+    id: "systems",
+    role: "Systems Engineers",
+    headline: "Run inside a locked QNX 8.0 service.",
     summary:
-      "Bind safety reflex loops at SCHED_FIFO Priority 60, enforce UID ACLs via ConnectClientInfoExt(), and pin memory with mlockall().",
-    detail:
-      "Link directly against include/takt_abi.h. Client processes open /dev/takt0, obtain per-client shared memory via shm_create_handle(), and inherit caller priority directly across MsgSend() IPC.",
+      "Connect C, C++, or Rust control processes over /dev/takt0 with priority inheritance and private shared memory.",
     command: "qcc -Vgcc_ntox86_64 -O2 -std=c11 ... -ltakt_core -lslog2",
+    detail:
+      "Uses resmgr_attach(), shm_create_handle(), ConnectClientInfoExt(), procmgr_ability(), and mlockall().",
   },
   {
     id: "safety",
-    role: "Safety & Verification Engineer",
-    headline: "Auditable safe-set bounds & verbatim slog2 evidence.",
+    role: "Safety Engineers",
+    headline: "Enforce limits that apps cannot bypass.",
     summary:
-      "Define torque, velocity, uncertainty, and age ceilings, inject 50 adversarial faults, and export cryptographic/monotonic audit trails.",
+      "Set torque caps, sensor age limits, and time budgets, then export verbatim QNX audit records.",
+    command: "./scripts/verify.sh",
     detail:
-      "Every safe-set projection and Simplex HAC takeover emits a structured telemetry ring event plus a live QNX slog2 log record proving no unauthorized actuation bypassed /dev/takt0.",
-    command: "./scripts/verify.sh -> docs/evidence/proof4_guardrails_50.log",
+      "Validates 50 boundary faults (25 clamped outputs, 25 safe fallbacks) and logs every intervention to slog2.",
   },
 ];
 
-const COMMERCIAL_VERTICALS = [
+const DEPLOYMENT_ROWS = [
   {
-    vertical: "Robotics & Humanoids",
-    ecosystem: "QNX OS for Safety 8.0 + NVIDIA IGX Thor · Apex.OS · NEXTAGE",
-    owner: "Robotics Systems & Control Leads",
-    outcome:
-      "Runs 200 Hz obstacle/balance reflex inference alongside heavy background VLA agents without stalling joints or exceeding torque limits.",
+    sector: "Robotics",
+    summary:
+      "Keeps 200 Hz balance and obstacle loops responsive while background vision models share the same chip.",
   },
   {
-    vertical: "Automotive & SDV / ADAS",
-    ecosystem: "Vector/QNX Alloy Kore · NVIDIA DRIVE AGX · Horizon Journey 6",
-    owner: "ADAS Middleware & Domain Consolidation",
-    outcome:
-      "Isolates untrusted cockpit agent apps from braking and driver-monitoring inference on one SoC using shm_create_handle() and UID ACLs.",
+    sector: "Automotive",
+    summary:
+      "Isolates cockpit apps from braking and driver monitoring on a single system-on-chip.",
   },
   {
-    vertical: "Medical Devices",
-    ecosystem: "Surgical robotics (Kinova + QNX) · Patient monitors & ventilators",
-    owner: "Embedded Firmware & Regulatory QA",
-    outcome:
-      "Zero-allocation bedside waveform triage (558 ns p50) with monotonic slog2 audit trails and deterministic Simplex HAC fallbacks.",
+    sector: "Medical",
+    summary:
+      "Delivers 558 ns waveform triage with fixed memory and deterministic fallback baselines.",
   },
   {
-    vertical: "Industrial Automation & Edge",
-    ecosystem: "Air-gapped factory PLCs · AMRs · Hailo-8 edge accelerators",
-    owner: "OT/PLC Firmware & Edge Architects",
-    outcome:
-      "Local predictive fault detection with hard cycle deadlines, zero cloud dependency, and 50 ms watchdog respawn if a daemon faults.",
+    sector: "Industrial",
+    summary:
+      "Runs air-gapped predictive fault checks on factory controllers with zero cloud dependence.",
   },
 ];
 
@@ -130,7 +112,6 @@ interface LiveTracePacket {
   mode: string;
   p50Ns: number;
   p99Ns: number;
-  lastLine: string;
 }
 
 export default function HomePage() {
@@ -138,67 +119,52 @@ export default function HomePage() {
   const reflexModel = models[0];
   const anomalyModel = models[1];
 
-  const [baseline, setBaseline] = useState<BaselineKey>("preemption");
+  const [suite, setSuite] = useState<BaselineKey>("load");
   const [expandedCards, setExpandedCards] = useState<Record<string, boolean>>({});
   const [activeSlide, setActiveSlide] = useState(0);
-  const [highlightsAutoPlay, setHighlightsAutoPlay] = useState(false);
+  const [autoPlay, setAutoPlay] = useState(false);
   const trackRef = useRef<HTMLDivElement | null>(null);
 
   const [wsConnected, setWsConnected] = useState(false);
   const [liveTrace, setLiveTrace] = useState<LiveTracePacket>({
-    source: "VERIFIED QNX 8.0 QEMU TRACE REPLAY",
-    mode: "HI (PREEMPTIVE GUARD)",
+    source: "Verified QNX 8.0 QEMU trace",
+    mode: "HI",
     p50Ns: reflexModel.p50Ns,
     p99Ns: reflexModel.p99Ns,
-    lastLine:
-      "takt_watch: /dev/takt0 online pid=4235266 · pidin mem=84K->84K · 50/50 faults intercepted",
   });
 
-  // Preserve ws://127.0.0.1:8765 telemetry bridge support
   useEffect(() => {
     let ws: WebSocket | null = null;
     try {
       ws = new WebSocket("ws://127.0.0.1:8765");
-      ws.onopen = () => {
-        setWsConnected(true);
-      };
+      ws.onopen = () => setWsConnected(true);
       ws.onmessage = (evt) => {
         try {
           const parsed = JSON.parse(String(evt.data));
           setLiveTrace((prev) => ({
-            source: "LIVE QNX 8.0 QEMU BRIDGE (ws://127.0.0.1:8765)",
-            mode: parsed.mode ?? prev.mode,
-            p50Ns: typeof parsed.p50Ns === "number" ? parsed.p50Ns : prev.p50Ns,
-            p99Ns: typeof parsed.p99Ns === "number" ? parsed.p99Ns : prev.p99Ns,
-            lastLine: parsed.log ?? prev.lastLine,
+            source: "Live QNX 8.0 connection",
+            mode: parsed.amc_mode ?? parsed.mode ?? prev.mode,
+            p50Ns: typeof parsed.p50_ns === "number" ? parsed.p50_ns : prev.p50Ns,
+            p99Ns: typeof parsed.p99_ns === "number" ? parsed.p99_ns : prev.p99Ns,
           }));
         } catch {
-          // keep latest valid telemetry
+          // ignore malformed messages
         }
       };
-      ws.onerror = () => {
-        setWsConnected(false);
-      };
-      ws.onclose = () => {
-        setWsConnected(false);
-      };
+      ws.onerror = () => setWsConnected(false);
+      ws.onclose = () => setWsConnected(false);
     } catch {
       setWsConnected(false);
     }
-
     return () => {
-      if (ws && ws.readyState < 2) {
-        ws.close();
-      }
+      if (ws && ws.readyState < 2) ws.close();
     };
   }, []);
 
-  // Optional auto-advance when user clicks Play on highlights
   useEffect(() => {
-    if (!highlightsAutoPlay) return;
+    if (!autoPlay) return;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduceMotion) return;
-
     const timer = window.setInterval(() => {
       setActiveSlide((prev) => {
         const next = (prev + 1) % HIGHLIGHT_SLIDES.length;
@@ -207,7 +173,7 @@ export default function HomePage() {
       });
     }, 5200);
     return () => window.clearInterval(timer);
-  }, [highlightsAutoPlay]);
+  }, [autoPlay]);
 
   function scrollToSlide(index: number) {
     setActiveSlide(index);
@@ -222,171 +188,122 @@ export default function HomePage() {
     }
   }
 
-  function toggleEngineerCard(id: string) {
+  function toggleCard(id: string) {
     setExpandedCards((prev) => ({ ...prev, [id]: !prev[id] }));
   }
 
-  // Dynamic proof tiles driven cleanly by native <select>
   const proofTiles =
-    baseline === "preemption"
+    suite === "load"
       ? [
           {
-            kind: "figure" as const,
-            figure: `${qnxTargetMetrics.preemptionInternalComparison.phaseBHiIsolated.p50Us} us`,
-            qualifier: `Prio-60 median latency under HI isolation (down from ${qnxTargetMetrics.preemptionInternalComparison.phaseALoContention.p50Us} us)`,
-            badge: "2.1x lower p50",
+            figure: `${qnxTargetMetrics.preemptionInternalComparison.phaseBHiIsolated.p50Us} µs`,
+            caption: `Median reflex response under CPU load, down from ${qnxTargetMetrics.preemptionInternalComparison.phaseALoContention.p50Us} µs.`,
           },
           {
-            kind: "figure" as const,
-            figure: `${qnxTargetMetrics.preemptionInternalComparison.phaseBHiIsolated.maxUs} us`,
-            qualifier: `Max CPU-0 contention latency (down from ${qnxTargetMetrics.preemptionInternalComparison.phaseALoContention.maxUs} us)`,
-            badge: "91,458 cycles p50",
+            figure: "100%",
+            caption: "Low-priority background requests paused when high-criticality tasks need the core.",
           },
           {
-            kind: "pictogram" as const,
-            title: "Burns-Davis AMC Shedding",
-            line1: `${qnxTargetMetrics.preemptionInternalComparison.phaseBHiIsolated.agentShed.toLocaleString()} / ${qnxTargetMetrics.preemptionInternalComparison.phaseBHiIsolated.agentSent.toLocaleString()}`,
-            line2: "Priority-15 LO requests shed cleanly in HI mode",
-            accent: "#2997ff",
+            figure: `${VERIFIED_HOST_EVIDENCE.adversarialCaught} / ${VERIFIED_HOST_EVIDENCE.adversarialTotal}`,
+            caption: "Adversarial torque, sensor-delay, and rate faults caught before reaching actuators.",
           },
           {
-            kind: "figure" as const,
             figure: `${reflexModel.p50Ns} ns`,
-            qualifier: "reflex_safety median INT8 kernel execution (1.08M inf/s)",
-            badge: `${reflexModel.p99Ns} ns p99`,
+            caption: "Median time to run the robotics safety model on QNX 8.0.",
           },
           {
-            kind: "figure" as const,
             figure: `${anomalyModel.p50Ns} ns`,
-            qualifier: "anomaly_triage median INT8 execution (1.51M inf/s)",
-            badge: `${anomalyModel.p99Ns} ns p99`,
+            caption: "Median time to run the multi-channel medical anomaly model.",
           },
           {
-            kind: "pictogram" as const,
-            title: "Simplex & Safe-Set Catch",
-            line1: `${VERIFIED_HOST_EVIDENCE.adversarialCaught} / ${VERIFIED_HOST_EVIDENCE.adversarialTotal}`,
-            line2: `${VERIFIED_HOST_EVIDENCE.adversarialProjected} projected · ${VERIFIED_HOST_EVIDENCE.adversarialSimplexHac} HAC takeover`,
-            accent: "#00d959",
+            figure: "0",
+            caption: "Control loop deadlines missed while stress clients were forcefully killed.",
           },
         ]
-      : baseline === "parity"
+      : suite === "memory"
       ? [
           {
-            kind: "figure" as const,
+            figure: "84K",
+            caption: "Service memory size held completely flat before and after 10,000 runs.",
+          },
+          {
+            figure: "0",
+            caption: "Dynamic heap allocations inside the model execution and safety path.",
+          },
+          {
             figure: "0 diff",
-            qualifier: `int32 accumulator drift across ${VERIFIED_HOST_EVIDENCE.dotParityCases.toLocaleString()} AVX2 & SSE4.1 dot vectors`,
-            badge: "Bit-exact SIMD",
+            caption: `Exact integer match across ${VERIFIED_HOST_EVIDENCE.dotParityCases.toLocaleString()} randomized AVX2 and SSE4.1 tests.`,
           },
           {
-            kind: "figure" as const,
-            figure: "84K -> 84K",
-            qualifier: "pidin -p taktd mem heap stability across 10,000 inferences",
-            badge: "0 heap malloc",
+            figure: "4.9 KB",
+            caption: "Complete robotics safety model stored as one flat memory-mapped file.",
           },
           {
-            kind: "pictogram" as const,
-            title: "Dyadic INT8 Static Arena",
-            line1: `${reflexModel.taktBytes.toLocaleString()} B`,
-            line2: `Flat .takt binary vs ${reflexModel.onnxBytes.toLocaleString()} B ONNX`,
-            accent: "#67e8f9",
+            figure: "128 B",
+            caption: "Pre-planned working memory required during a full model forward pass.",
           },
           {
-            kind: "figure" as const,
-            figure: `${reflexModel.arenaBytes} B`,
-            qualifier: "Compile-time pre-planned scratchpad arena for reflex_safety",
-            badge: "mlockall() pinned",
-          },
-          {
-            kind: "figure" as const,
             figure: "98.9%",
-            qualifier: `Argmax agreement vs FP32 ONNX (MAE ${reflexModel.maeVsOnnxFp32})`,
-            badge: "1,000 test vectors",
-          },
-          {
-            kind: "pictogram" as const,
-            title: "#![no_std] Rust Core",
-            line1: `${VERIFIED_HOST_EVIDENCE.rustTestsPassed} / ${VERIFIED_HOST_EVIDENCE.rustTestsPassed}`,
-            line2: "Unit tests passed in libtakt_core.a (x86_64 + aarch64le)",
-            accent: "#00d959",
+            caption: "Classification agreement against full floating-point ONNX output.",
           },
         ]
       : [
           {
-            kind: "figure" as const,
             figure: "EACCES",
-            qualifier: `UID ${qnxTargetMetrics.shmAclProof.attackerUid} cross-client shm inference blocked (${qnxTargetMetrics.shmAclProof.crossInferShmErrno})`,
-            badge: "ConnectClientInfoExt()",
+            caption: "Blocked when an unprivileged user attempts to read another app's tensor buffer.",
           },
           {
-            kind: "figure" as const,
             figure: "EPERM",
-            qualifier: `Unprivileged policy write rejected (${qnxTargetMetrics.shmAclProof.policyWriteErrno})`,
-            badge: "procmgr_ability()",
+            caption: "Blocked when an unauthorized user tries to raise or alter safety torque limits.",
           },
           {
-            kind: "pictogram" as const,
-            title: "SHM Leak Containment",
-            line1: `${qnxTargetMetrics.clientSlayProof.shmSlotsBeforeSlay} -> ${qnxTargetMetrics.clientSlayProof.shmSlotsAfterSlay}`,
-            line2: "SHM slots after slay -9 client mid-inference",
-            accent: "#2997ff",
+            figure: "0",
+            caption: "Leaked shared-memory slots remaining after killing a client mid-request.",
           },
           {
-            kind: "figure" as const,
-            figure: "0 missed",
-            qualifier: `${qnxTargetMetrics.clientSlayProof.safetyPrio60BeatsOk} / 120 Priority-60 reflex beats during noisy client slay -9`,
-            badge: "Fault isolated",
-          },
-          {
-            kind: "figure" as const,
             figure: `${qnxTargetMetrics.serverRespawnProof.respawnDelayMs} ms`,
-            qualifier: `takt_watch respawn (PID ${qnxTargetMetrics.serverRespawnProof.killedPid} -> ${qnxTargetMetrics.serverRespawnProof.respawnedPid})`,
-            badge: "ESRCH reconnect ok",
+            caption: "Automatic watchdog restart after terminating the background device service.",
           },
           {
-            kind: "pictogram" as const,
-            title: "Live Target Identity",
-            line1: "QNX 8.0",
-            line2: "x86pc x86_64 · 2.89 GHz TSC verified",
-            accent: "#00d959",
+            figure: `${VERIFIED_HOST_EVIDENCE.rustTestsPassed} / ${VERIFIED_HOST_EVIDENCE.rustTestsPassed}`,
+            caption: "Core safety unit checks passing on x86_64 and ARM64 cross-builds.",
+          },
+          {
+            figure: "QNX 8.0",
+            caption: "Verified live on Neutrino microkernel with real-time priority scheduling.",
           },
         ];
 
   return (
     <div className="w-full overflow-x-clip">
-      {/* CHAPTER 1: SCULPTURAL PRODUCT OPENING (#000000) */}
-      <section className="relative bg-black pb-20 pt-4 text-[#f5f5f7] sm:pb-24 lg:pb-28">
+      {/* CHAPTER 1: HARDWARE OPENING (#000000) */}
+      <section className="relative bg-black pb-20 pt-2 text-[#f5f5f7] sm:pb-24 lg:pb-28">
         <div className="mx-auto max-w-[1260px] px-5 sm:px-10 lg:px-[90px]">
           <TaktHardwareStage3D />
 
-          <div className="mt-6 flex flex-col gap-8 lg:mt-4 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-[740px]">
-              <h1 className="type-product-name text-[#f5f5f7]">Takt /dev/takt0</h1>
+          <div className="mt-6 flex flex-col gap-6 lg:mt-4 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-[720px]">
+              <h1 className="type-product-name text-[#86868b]">Takt</h1>
               <p className="type-hero-promise mt-2 text-white">
-                Microsecond AI.
+                Real-time AI.
                 <br />
-                Microkernel safe.
+                Built to be safe.
               </p>
             </div>
 
-            {/* Dark rounded opening action platter */}
-            <div className="flex flex-col gap-4 rounded-[28px] border border-[#333336] bg-[#161617] p-6 sm:flex-row sm:items-center sm:justify-between lg:min-w-[400px]">
-              <div className="space-y-1.5">
-                <div className="type-price text-[#f5f5f7]">
-                  743 ns median INT8 · 0 heap malloc
-                </div>
-                <div className="type-price text-[#86868b]">
-                  QNX OS 8.0 · Apache-2.0 Open Source
-                </div>
+            <div className="flex flex-col items-start gap-4 lg:items-end">
+              <div className="type-price text-[#86868b]">
+                743 ns on QNX 8.0 · Apache-2.0 Open Source
               </div>
-              <div className="flex flex-wrap items-center gap-4">
+              <div className="flex flex-wrap items-center gap-5">
                 <Link href="/console" className="pill-primary type-button whitespace-nowrap">
-                  Launch Lab
+                  Open Console
                 </Link>
                 <Link
                   href="/codelab"
                   className="type-body whitespace-nowrap text-[#2997ff] hover:underline"
                 >
-                  Codelab ›
+                  Install on QNX ›
                 </Link>
               </div>
             </div>
@@ -394,67 +311,31 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* CHAPTER 2: HIGHLIGHTS GALLERY (#1d1d1f) */}
-      <section className="bg-[#1d1d1f] py-20 text-[#f5f5f7] lg:py-[144px]">
+      {/* CHAPTER 2: HIGHLIGHTS PHOTOGRAPHY (#1d1d1f) */}
+      <section className="bg-[#1d1d1f] py-24 text-[#f5f5f7] lg:py-[156px]">
         <div className="mx-auto max-w-[1260px] px-5 sm:px-10 lg:px-[90px]">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <h2 className="type-heading text-[#f5f5f7]">Get the highlights.</h2>
+            <h2 className="type-heading text-[#f5f5f7]">Highlights.</h2>
             <Link href="/console" className="type-body text-[#2997ff] hover:underline">
-              Open Guardrail Lab ›
+              Open Control Console ›
             </Link>
           </div>
         </div>
 
-        {/* Horizontal gallery starting at 1260px left edge */}
         <div
           ref={trackRef}
-          className="mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-4 sm:px-10 lg:pl-[max(90px,calc((100vw-1260px)/2+90px))] lg:pr-[90px] [scrollbar-width:none]"
+          className="mt-12 flex snap-x snap-mandatory gap-6 overflow-x-auto px-5 pb-4 sm:px-10 lg:pl-[max(90px,calc((100vw-1260px)/2+90px))] lg:pr-[90px] [scrollbar-width:none]"
         >
           {HIGHLIGHT_SLIDES.map((slide) => (
             <article key={slide.id} className="w-[86vw] max-w-[696px] shrink-0 snap-start">
-              <div className="relative flex h-[340px] flex-col justify-between overflow-hidden rounded-[28px] border border-[#333336] bg-black p-8 sm:h-[420px] sm:p-10">
-                {/* Soft directional radial light matching slide accent */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-20 blur-3xl"
-                  style={{ backgroundColor: slide.accent }}
+              <div className="overflow-hidden rounded-[28px] bg-black">
+                <img
+                  src={slide.image}
+                  alt={slide.alt}
+                  className="aspect-[16/10] w-full object-cover"
                 />
-
-                <div className="relative z-10 flex items-center justify-between">
-                  <span className="font-mono text-xs uppercase tracking-widest text-[#86868b]">
-                    {slide.eyebrow}
-                  </span>
-                  <span
-                    className="h-2.5 w-2.5 rounded-full"
-                    style={{ backgroundColor: slide.accent }}
-                    aria-hidden="true"
-                  />
-                </div>
-
-                <div className="relative z-10 my-auto">
-                  <div
-                    className="font-semibold tracking-[-0.03em] text-white"
-                    style={{
-                      fontFamily: "var(--font-display)",
-                      fontSize: "clamp(3.25rem, 6vw, 5.25rem)",
-                      lineHeight: 1,
-                    }}
-                  >
-                    {slide.metric}
-                  </div>
-                  <div className="mt-3 font-mono text-sm" style={{ color: slide.accent }}>
-                    {slide.unit}
-                  </div>
-                </div>
-
-                <div className="relative z-10 flex items-center justify-between border-t border-[#333336] pt-4 font-mono text-xs text-[#86868b]">
-                  <span>QNX OS 8.0 · QEMU /dev/kvm verified</span>
-                  <span>/dev/takt0</span>
-                </div>
               </div>
-
-              {/* Caption sits strictly below the rounded visual */}
-              <p className="type-body px-4 pt-7 text-[#86868b]">
+              <p className="type-body px-3 pt-6 text-[#86868b]">
                 <strong className="type-caption-strong text-[#f5f5f7]">{slide.leadBold}</strong>{" "}
                 {slide.leadBody}
               </p>
@@ -462,16 +343,15 @@ export default function HomePage() {
           ))}
         </div>
 
-        {/* Gallery indicator dots + paired 36px circular paddles */}
         <div className="mx-auto mt-8 flex max-w-[1260px] items-center justify-between px-5 sm:px-10 lg:px-[90px]">
-          <div className="flex items-center gap-3 rounded-[980px] bg-black/55 px-4 py-2 backdrop-blur-md">
+          <div className="flex items-center gap-3 rounded-[980px] bg-black/50 px-4 py-2 backdrop-blur-md">
             <button
               type="button"
-              onClick={() => setHighlightsAutoPlay((p) => !p)}
-              aria-label={highlightsAutoPlay ? "Pause highlight rotation" : "Play highlight rotation"}
+              onClick={() => setAutoPlay((p) => !p)}
+              aria-label={autoPlay ? "Pause gallery" : "Play gallery"}
               className="flex h-6 w-6 items-center justify-center rounded-full text-[#f5f5f7] hover:text-white"
             >
-              {highlightsAutoPlay ? (
+              {autoPlay ? (
                 <svg width="11" height="11" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
                   <rect x="3" y="2.5" width="2.7" height="9" />
                   <rect x="8.3" y="2.5" width="2.7" height="9" />
@@ -487,7 +367,7 @@ export default function HomePage() {
                 <button
                   key={s.id}
                   type="button"
-                  aria-label={`View highlight ${idx + 1}: ${s.eyebrow}`}
+                  aria-label={`Highlight ${idx + 1}`}
                   onClick={() => scrollToSlide(idx)}
                   className={`h-2 rounded-full transition-all ${
                     activeSlide === idx ? "w-6 bg-white" : "w-2 bg-[#6e6e73] hover:bg-[#86868b]"
@@ -524,23 +404,17 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* CHAPTER 3: MATERIAL REVELATION & EXPLODED ARCHITECTURE (#000000) */}
-      <section className="bg-black py-20 text-[#f5f5f7] lg:py-[144px]">
+      {/* CHAPTER 3: ARCHITECTURE REVEAL (#000000) */}
+      <section className="bg-black py-24 text-[#f5f5f7] lg:py-[156px]">
         <div className="mx-auto max-w-[1260px] px-5 sm:px-10 lg:px-[90px]">
           <div className="mx-auto max-w-[840px] text-center">
-            <p className="type-eyebrow text-[#86868b]">Architecture</p>
-            <h2 className="type-display mt-5 text-[#f5f5f7]">
-              Built from the
-              <br />
-              microkernel up.
-            </h2>
+            <p className="type-eyebrow text-[#86868b]">Inside Takt</p>
+            <h2 className="type-display mt-5 text-[#f5f5f7]">Isolated by design.</h2>
             <p className="type-lead mt-6 text-[#86868b]">
-              Untrusted agent processes never touch model weights or guardrail state.{" "}
+              Untrusted apps never touch the AI model or its safety limits.{" "}
               <span className="text-white">
-                Takt confines INT8 inference, zero-copy shm_create_handle() pages, and safe-set
-                projection inside one least-privilege QNX 8.0 resource manager
-              </span>{" "}
-              — pinned in physical RAM with zero heap allocation on the hot path.
+                Everything runs inside a locked QNX 8.0 service with fixed memory that never grows.
+              </span>
             </p>
           </div>
 
@@ -548,166 +422,91 @@ export default function HomePage() {
             <TaktExplodedStack3D />
           </div>
 
-          {/* Performance Light concentrated reveal */}
           <div className="mx-auto mt-20 max-w-[840px] text-center">
-            <p className="perf-light-text type-feature-display">
-              743 ns median INT8 inference.
-            </p>
+            <p className="perf-light-text type-feature-display">743 nanoseconds. Zero pauses.</p>
             <p className="type-lead mt-5 text-[#86868b]">
-              Static <span className="text-white">4,912-byte</span> flat binary,{" "}
-              <span className="text-white">128-byte</span> tensor scratchpad, and{" "}
-              <span className="text-white">0-diff parity</span> across 4,600 randomized AVX2 and
-              SSE4.1 test vectors.
+              A <span className="text-white">4.9 KB</span> model.{" "}
+              <span className="text-white">128 bytes</span> of working memory. Exact match across{" "}
+              <span className="text-white">4,600 tests</span>.
             </p>
           </div>
         </div>
       </section>
 
-      {/* CHAPTER 4: QUANTIFIED QNX PROOF PANEL (#000000 -> #1d1d1f 28px panel) */}
+      {/* CHAPTER 4: QUANTIFIED EVIDENCE (#000000 -> #1d1d1f panel) */}
       <section className="bg-black pb-20 lg:pb-[120px]">
         <div className="mx-auto max-w-[1260px] rounded-[28px] bg-[#1d1d1f] px-5 pb-16 pt-14 text-[#f5f5f7] sm:px-10 lg:px-[90px] lg:pb-[120px] lg:pt-[72px]">
           <div className="mx-auto flex max-w-[1050px] flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div>
-              <h2 className="type-heading-lg text-[#f5f5f7]">
-                Proof, measured on live QNX 8.0.
-              </h2>
+              <h2 className="type-heading-lg text-[#f5f5f7]">Measured on QNX 8.0.</h2>
               <p className="type-body mt-2 text-[#86868b]">
-                Internal QNX OS 8.0 benchmarks only. All metrics verbatim from{" "}
-                <code className="text-[#f5f5f7]">docs/evidence/</code>.
+                Captured directly on a live QNX OS 8.0 target machine.
               </p>
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="baseline-selector" className="text-xs font-medium text-[#86868b]">
-                Select verified suite
+              <label htmlFor="suite-selector" className="text-xs text-[#86868b]">
+                Measurement suite
               </label>
               <select
-                id="baseline-selector"
-                value={baseline}
-                onChange={(e) => setBaseline(e.target.value as BaselineKey)}
+                id="suite-selector"
+                value={suite}
+                onChange={(e) => setSuite(e.target.value as BaselineKey)}
                 className="h-[44px] rounded-[980px] border border-[#6e6e73] bg-white/[0.04] pl-5 pr-10 text-sm text-[#f5f5f7] transition-colors hover:border-[#f5f5f7]"
               >
-                <option value="preemption" className="bg-[#1d1d1f] text-[#f5f5f7]">
-                  CPU-0 Preemption &amp; AMC
+                <option value="load" className="bg-[#1d1d1f] text-[#f5f5f7]">
+                  Under load
                 </option>
-                <option value="parity" className="bg-[#1d1d1f] text-[#f5f5f7]">
-                  INT8 Parity &amp; Static Arena
+                <option value="memory" className="bg-[#1d1d1f] text-[#f5f5f7]">
+                  Memory &amp; accuracy
                 </option>
-                <option value="isolation" className="bg-[#1d1d1f] text-[#f5f5f7]">
-                  Capability Isolation &amp; Crash Recovery
+                <option value="security" className="bg-[#1d1d1f] text-[#f5f5f7]">
+                  Security &amp; recovery
                 </option>
               </select>
             </div>
           </div>
 
-          {/* 6-tile proof grid */}
           <div className="mx-auto mt-12 grid max-w-[1050px] gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {proofTiles.map((tile, i) => (
               <div
-                key={`${baseline}-${i}`}
-                className="flex h-[300px] flex-col items-center justify-between overflow-hidden rounded-[28px] bg-black p-8 text-center"
+                key={`${suite}-${i}`}
+                className="flex h-[260px] flex-col items-center justify-center gap-4 rounded-[28px] bg-black p-8 text-center"
               >
-                {tile.kind === "figure" ? (
-                  <>
-                    <span className="font-mono text-xs text-[#2997ff]">{tile.badge}</span>
-                    <div className="type-heading text-white">{tile.figure}</div>
-                    <p className="text-sm leading-relaxed text-[#86868b]">{tile.qualifier}</p>
-                  </>
-                ) : (
-                  <>
-                    <span className="font-mono text-xs text-[#86868b]">{tile.title}</span>
-                    <div className="flex flex-col items-center">
-                      <svg
-                        width="44"
-                        height="44"
-                        viewBox="0 0 44 44"
-                        fill="none"
-                        aria-hidden="true"
-                        className="mb-3"
-                      >
-                        <rect
-                          x="4"
-                          y="4"
-                          width="36"
-                          height="36"
-                          rx="10"
-                          stroke={tile.accent}
-                          strokeWidth="2"
-                        />
-                        <path
-                          d="M14 22l5.5 5.5L30 17"
-                          stroke={tile.accent}
-                          strokeWidth="2.4"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                      <div className="type-heading text-white">{tile.line1}</div>
-                    </div>
-                    <p className="text-sm leading-relaxed text-[#86868b]">{tile.line2}</p>
-                  </>
-                )}
+                <div className="type-heading text-white">{tile.figure}</div>
+                <p className="text-sm leading-relaxed text-[#86868b]">{tile.caption}</p>
               </div>
             ))}
           </div>
 
-          {/* Technical Panel: Live WebSocket / Replay Strip */}
-          <div className="mx-auto mt-8 max-w-[1050px] rounded-[28px] bg-[#161617] p-6 sm:p-8">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#333336] pb-4">
-              <div className="flex items-center gap-2.5">
-                <span
-                  className={`h-2.5 w-2.5 rounded-full ${
-                    wsConnected ? "bg-[#00d959]" : "bg-[#2997ff]"
-                  }`}
-                  aria-hidden="true"
-                />
-                <span className="font-mono text-xs font-semibold text-[#f5f5f7]">
-                  {liveTrace.source}
-                </span>
-              </div>
-              <span className="rounded-[980px] border border-[#333336] bg-black px-3 py-1 font-mono text-xs text-[#00d959]">
-                AMC: {liveTrace.mode}
-              </span>
+          <div className="mx-auto mt-8 flex max-w-[1050px] flex-wrap items-center justify-between gap-4 rounded-[28px] bg-[#161617] px-6 py-4 text-xs text-[#86868b]">
+            <div className="flex items-center gap-2.5">
+              <span
+                className={`h-2 w-2 rounded-full ${wsConnected ? "bg-[#00d959]" : "bg-[#2997ff]"}`}
+                aria-hidden="true"
+              />
+              <span className="text-[#f5f5f7]">{liveTrace.source}</span>
             </div>
-
-            <div className="mt-5 grid gap-4 font-mono text-xs sm:grid-cols-3">
-              <div>
-                <div className="text-[#86868b]">Kernel Target</div>
-                <div className="mt-1 text-[#f5f5f7]">{VERIFIED_HOST_EVIDENCE.qnxUname}</div>
-              </div>
-              <div>
-                <div className="text-[#86868b]">Median / Tail Latency</div>
-                <div className="mt-1 text-[#f5f5f7]">
-                  {liveTrace.p50Ns} ns p50 / {liveTrace.p99Ns} ns p99
-                </div>
-              </div>
-              <div>
-                <div className="text-[#86868b]">Telemetry Tail</div>
-                <div className="mt-1 truncate text-[#2997ff]">{liveTrace.lastLine}</div>
-              </div>
+            <div className="font-mono">
+              QNX 8.0 x86_64 · {liveTrace.p50Ns} ns median · {liveTrace.p99Ns} ns p99 · Mode{" "}
+              {liveTrace.mode}
             </div>
           </div>
         </div>
       </section>
 
-      {/* CHAPTER 5: LIGHT SHOPPING / ENGINEERING RESOLUTION (#f5f5f7) */}
-      <section className="bg-[#f5f5f7] py-20 text-[#1d1d1f] lg:py-[144px]">
+      {/* CHAPTER 5: LIGHT EDITORIAL SURFACE (#f5f5f7) */}
+      <section className="bg-[#f5f5f7] py-24 text-[#1d1d1f] lg:py-[156px]">
         <div className="mx-auto max-w-[1260px] px-5 sm:px-10 lg:px-[90px]">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h2 className="type-heading text-[#1d1d1f]">Built for three engineers.</h2>
-              <p className="type-body mt-2 text-[#6e6e73]">
-                Immediate QNX Everywhere prototyping and structured Tier-1 R&amp;D evaluation.
-              </p>
-            </div>
+            <h2 className="type-heading text-[#1d1d1f]">Made for every team.</h2>
             <Link href="/paper" className="type-body text-[#0066cc] hover:underline">
-              Read the Whitepaper ›
+              Read the whitepaper ›
             </Link>
           </div>
 
-          {/* 3 White Cards (28px radius, shadow-none) */}
           <div className="mt-12 grid gap-5 lg:grid-cols-3">
-            {ENGINEER_CARDS.map((card) => {
+            {TEAM_CARDS.map((card) => {
               const isOpen = Boolean(expandedCards[card.id]);
               return (
                 <article
@@ -720,6 +519,7 @@ export default function HomePage() {
                     </div>
                     <h3 className="type-card-heading mt-3 text-[#1d1d1f]">{card.headline}</h3>
                     <p className="type-body mt-3 text-[#6e6e73]">{card.summary}</p>
+
                     {isOpen && (
                       <div className="mt-5 border-t border-[#d2d2d7] pt-4">
                         <p className="text-sm leading-relaxed text-[#1d1d1f]">{card.detail}</p>
@@ -731,14 +531,12 @@ export default function HomePage() {
                   </div>
 
                   <div className="mt-8 flex items-center justify-between border-t border-[#d2d2d7] pt-5">
-                    <span className="font-mono text-xs text-[#6e6e73]">
-                      {isOpen ? "Hide workflow" : "Inspect workflow"}
-                    </span>
+                    <span className="text-xs text-[#6e6e73]">{isOpen ? "Hide details" : "CLI & API"}</span>
                     <button
                       type="button"
-                      onClick={() => toggleEngineerCard(card.id)}
+                      onClick={() => toggleCard(card.id)}
                       aria-expanded={isOpen}
-                      aria-label={isOpen ? `Collapse ${card.role}` : `Expand ${card.role}`}
+                      aria-label={isOpen ? `Hide ${card.role} details` : `Show ${card.role} details`}
                       className="flex h-[36px] w-[36px] items-center justify-center rounded-full bg-[#e8e8ed] text-[#1d1d1f] transition-colors hover:bg-[#d2d2d7]"
                     >
                       {isOpen ? "−" : "+"}
@@ -749,35 +547,16 @@ export default function HomePage() {
             })}
           </div>
 
-          {/* 4 Commercial Verticals on Clean White Table Card */}
           <div className="mt-16 overflow-clip rounded-[28px] bg-white p-8 sm:p-10">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <h3 className="type-card-heading text-[#1d1d1f]">
-                  Four Physical AI verticals on QNX 8.0.
-                </h3>
-                <p className="type-body mt-1 text-[#6e6e73]">
-                  Drop-in mixed-criticality R&amp;D reference architecture before ISO 26262 / IEC 62304
-                  certification.
-                </p>
-              </div>
-              <Link href="/console" className="text-sm font-medium text-[#0066cc] hover:underline">
-                Simulate faults in Lab ›
-              </Link>
-            </div>
-
-            <div className="mt-8 divide-y divide-[#d2d2d7]">
-              {COMMERCIAL_VERTICALS.map((row) => (
+            <h3 className="type-card-heading text-[#1d1d1f]">Where it runs.</h3>
+            <div className="mt-6 divide-y divide-[#d2d2d7]">
+              {DEPLOYMENT_ROWS.map((row) => (
                 <div
-                  key={row.vertical}
-                  className="grid gap-4 py-6 first:pt-2 last:pb-0 lg:grid-cols-[1.1fr_1.4fr_1.8fr]"
+                  key={row.sector}
+                  className="grid gap-3 py-5 first:pt-2 last:pb-0 sm:grid-cols-[200px_1fr]"
                 >
-                  <div>
-                    <div className="font-semibold text-[#1d1d1f]">{row.vertical}</div>
-                    <div className="mt-1 text-xs text-[#6e6e73]">{row.owner}</div>
-                  </div>
-                  <div className="text-sm text-[#6e6e73]">{row.ecosystem}</div>
-                  <div className="text-sm leading-relaxed text-[#1d1d1f]">{row.outcome}</div>
+                  <div className="font-semibold text-[#1d1d1f]">{row.sector}</div>
+                  <div className="text-sm leading-relaxed text-[#6e6e73]">{row.summary}</div>
                 </div>
               ))}
             </div>
@@ -785,20 +564,20 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* CHAPTER 6: SPACIOUS DIRECTORY (#fafafc) & COMPACT FOOTER (#f5f5f7) */}
-      <section className="bg-[#fafafc] py-20 text-[#1d1d1f] lg:py-[144px]">
+      {/* CHAPTER 6: DIRECTORY (#fafafc) & COMPACT FOOTER (#f5f5f7) */}
+      <section className="bg-[#fafafc] py-24 text-[#1d1d1f] lg:py-[144px]">
         <div className="mx-auto max-w-[1260px] px-5 sm:px-10 lg:px-[90px]">
           <h2 className="type-heading text-[#1d1d1f]">Explore Takt.</h2>
 
           <div className="mt-12 grid gap-10 sm:grid-cols-3">
             <div>
               <div className="text-xs font-semibold uppercase tracking-wider text-[#6e6e73]">
-                Destinations
+                Product
               </div>
               <ul className="mt-4 space-y-3">
                 <li>
                   <Link href="/console" className="type-card-heading text-[#1d1d1f] hover:text-[#0066cc]">
-                    Guardrail Lab
+                    Device Console
                   </Link>
                 </li>
                 <li>
@@ -808,31 +587,26 @@ export default function HomePage() {
                 </li>
                 <li>
                   <Link href="/codelab" className="type-card-heading text-[#1d1d1f] hover:text-[#0066cc]">
-                    QNX 8.0 Codelab
+                    Setup Guide
                   </Link>
-                </li>
-                <li>
-                  <a
-                    href="https://github.com/vaibhav4046/takt"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="type-card-heading text-[#1d1d1f] hover:text-[#0066cc]"
-                  >
-                    Source Repo
-                  </a>
                 </li>
               </ul>
             </div>
 
             <div>
               <div className="text-xs font-semibold uppercase tracking-wider text-[#6e6e73]">
-                Verification &amp; Proofs
+                Resources
               </div>
               <ul className="mt-4 space-y-2.5 text-[17px] text-[#333336]">
                 <li>
-                  <Link href="/paper" className="hover:text-[#0066cc]">
-                    7 Live QNX QEMU Proofs
-                  </Link>
+                  <a
+                    href="https://github.com/vaibhav4046/takt"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:text-[#0066cc]"
+                  >
+                    Source Repository
+                  </a>
                 </li>
                 <li>
                   <a href="/whitepaper.tex" download className="hover:text-[#0066cc]">
@@ -841,12 +615,7 @@ export default function HomePage() {
                 </li>
                 <li>
                   <Link href="/console" className="hover:text-[#0066cc]">
-                    50 Adversarial Fault Suite
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/codelab" className="hover:text-[#0066cc]">
-                    25-Minute QNX SDP 8.0 Guide
+                    Policy Header Generator
                   </Link>
                 </li>
               </ul>
@@ -854,13 +623,13 @@ export default function HomePage() {
 
             <div>
               <div className="text-xs font-semibold uppercase tracking-wider text-[#6e6e73]">
-                Microkernel Components
+                Core Files
               </div>
               <ul className="mt-4 space-y-2.5 font-mono text-sm text-[#333336]">
                 <li>include/takt_abi.h</li>
                 <li>tools/onnx2takt.py</li>
+                <li>tools/takt_bridge.py</li>
                 <li>src/inference_engine.c</li>
-                <li>src/simd/takt_simd_x86_64.S</li>
                 <li>core_rust/src/lib.rs</li>
               </ul>
             </div>
@@ -871,15 +640,13 @@ export default function HomePage() {
       <footer className="bg-[#f5f5f7] px-5 py-10 text-xs text-[#6e6e73]">
         <div className="mx-auto max-w-[980px] space-y-4">
           <p>
-            Timing disclosure: All metrics were captured verbatim on live{" "}
-            <span className="text-[#1d1d1f]">{VERIFIED_HOST_EVIDENCE.environment}</span> at TSC{" "}
-            {VERIFIED_HOST_EVIDENCE.qnxTargetMetrics.cyclesPerSec.toLocaleString()} Hz. Per QNX
-            Non-Commercial License compliance, Takt publishes internal QNX 8.0 configuration
-            comparisons only and makes zero cross-OS comparisons.
+            Timing disclosure: Measurements captured verbatim on live QNX OS 8.0 QEMU (`/dev/kvm`, 2
+            vCPUs @ 2,894.6 MHz, 1,023 MB RAM). In accordance with the QNX Non-Commercial License,
+            only internal QNX 8.0 configuration benchmarks are reported.
           </p>
-          <div className="border-t border-[#d2d2d7] pt-4 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#d2d2d7] pt-4">
             <span>Takt (/dev/takt0) · Apache-2.0 Open Source</span>
-            <span>QNX Global Hackathon Submission · 2026</span>
+            <span>QNX OS 8.0</span>
           </div>
         </div>
       </footer>

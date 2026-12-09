@@ -3,52 +3,47 @@
 import { useEffect, useRef, useState } from "react";
 import { VERIFIED_HOST_EVIDENCE } from "@/data/verified_evidence";
 
-export interface StackLayerInfo {
+interface StackLayerInfo {
   id: string;
   index: number;
   title: string;
   subtitle: string;
   apis: string;
   verifiedFact: string;
-  accent: string;
 }
 
 const STACK_LAYERS: StackLayerInfo[] = [
   {
-    id: "ipc-glass",
+    id: "app-connection",
     index: 3,
-    title: "Layer 3 · Client IPC Glass",
-    subtitle: "Capability-scoped zero-copy tensor boundary",
-    apis: "shm_create_handle() · ConnectClientInfoExt() · EACCES/EPERM",
-    verifiedFact: `Cross-UID infer blocked with ${VERIFIED_HOST_EVIDENCE.qnxTargetMetrics.shmAclProof.crossInferShmErrno}`,
-    accent: "#2997ff",
+    title: "App Connection",
+    subtitle: "Private zero-copy memory per app",
+    apis: "shm_create_handle() · ConnectClientInfoExt()",
+    verifiedFact: `Cross-UID access denied with ${VERIFIED_HOST_EVIDENCE.qnxTargetMetrics.shmAclProof.crossInferShmErrno}`,
   },
   {
-    id: "microkernel-frame",
+    id: "qnx-service",
     index: 2,
-    title: "Layer 2 · QNX 8.0 Microkernel Frame",
-    subtitle: "Real-time preemption & least-privilege confinement",
-    apis: "resmgr_attach(/dev/takt0) · SCHED_FIFO Prio 60 · procmgr_ability()",
-    verifiedFact: `P99 preemption drop 246 us -> ${VERIFIED_HOST_EVIDENCE.qnxTargetMetrics.preemptionInternalComparison.phaseBHiIsolated.p99Us} us under HI mode`,
-    accent: "#a5b4fc",
+    title: "QNX 8.0 Service",
+    subtitle: "Real-time priority and strict OS permissions",
+    apis: "resmgr_attach(/dev/takt0) · SCHED_FIFO · procmgr_ability()",
+    verifiedFact: `Median latency under CPU contention drops from 66 us to ${VERIFIED_HOST_EVIDENCE.qnxTargetMetrics.preemptionInternalComparison.phaseBHiIsolated.p50Us} us`,
   },
   {
-    id: "int8-die",
+    id: "int8-engine",
     index: 1,
-    title: "Layer 1 · Static-Arena INT8 AVX2 Die",
-    subtitle: "Zero-allocation integer-arithmetic-only execution",
-    apis: "takt_simd_x86_64.S (AVX2/SSE4.1/Scalar) · mlockall()",
-    verifiedFact: `743 ns p50 · ${VERIFIED_HOST_EVIDENCE.dotMaxDiffAvx2}-diff across ${VERIFIED_HOST_EVIDENCE.dotParityCases} vectors · 0 malloc`,
-    accent: "#67e8f9",
+    title: "INT8 Engine",
+    subtitle: "Fixed-memory integer math with zero pauses",
+    apis: "takt_simd_x86_64.S · mlockall()",
+    verifiedFact: `743 ns median · 0 difference across ${VERIFIED_HOST_EVIDENCE.dotParityCases.toLocaleString()} tests · 0 heap malloc`,
   },
   {
-    id: "safety-base",
+    id: "safety-guard",
     index: 0,
-    title: "Layer 0 · #![no_std] Guardrail & Simplex HAC",
-    subtitle: "Conservative action authorization & atomic fallback",
-    apis: "libtakt_core.a · Safe-Set Projection · Burns-Davis AMC",
-    verifiedFact: `${VERIFIED_HOST_EVIDENCE.adversarialCaught}/${VERIFIED_HOST_EVIDENCE.adversarialTotal} adversarial faults caught (${VERIFIED_HOST_EVIDENCE.adversarialProjected} projected, ${VERIFIED_HOST_EVIDENCE.adversarialSimplexHac} HAC)`,
-    accent: "#00d959",
+    title: "Safety Guard",
+    subtitle: "Clamps unsafe commands and switches to safe fallback",
+    apis: "libtakt_core.a · Safe-Set Projection · Simplex HAC",
+    verifiedFact: `${VERIFIED_HOST_EVIDENCE.adversarialCaught} / ${VERIFIED_HOST_EVIDENCE.adversarialTotal} unsafe or delayed payloads caught`,
   },
 ];
 
@@ -78,9 +73,57 @@ export function TaktExplodedStack3D() {
     let rafId = 0;
     let cleanupFn: (() => void) | null = null;
 
+    function createMetalGrain(THREE: typeof import("three")) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.fillStyle = "#888c92";
+        ctx.fillRect(0, 0, 256, 256);
+        for (let y = 0; y < 256; y++) {
+          const v = 120 + Math.floor((Math.random() - 0.5) * 18);
+          ctx.fillStyle = `rgb(${v},${v},${v})`;
+          ctx.fillRect(0, y, 256, 1);
+        }
+      }
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function createWaferSurface(THREE: typeof import("three")) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.fillStyle = "#121418";
+        ctx.fillRect(0, 0, 256, 256);
+        ctx.strokeStyle = "rgba(180, 150, 115, 0.32)";
+        ctx.lineWidth = 1;
+        for (let i = 16; i < 256; i += 24) {
+          ctx.beginPath();
+          ctx.moveTo(i, 12);
+          ctx.lineTo(i, 244);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(12, i);
+          ctx.lineTo(244, i);
+          ctx.stroke();
+        }
+      }
+      return new THREE.CanvasTexture(canvas);
+    }
+
     async function initStack() {
       try {
-        const THREE = await import("three");
+        const [THREE, { RoomEnvironment }, { RoundedBoxGeometry }] = await Promise.all([
+          import("three"),
+          import("three/examples/jsm/environments/RoomEnvironment.js"),
+          import("three/examples/jsm/geometries/RoundedBoxGeometry.js"),
+        ]);
         if (disposed || !container) return;
 
         const renderer = new THREE.WebGLRenderer({
@@ -91,89 +134,104 @@ export function TaktExplodedStack3D() {
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.setSize(container.clientWidth, container.clientHeight);
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.15;
+        renderer.toneMappingExposure = 1.08;
 
         const canvas = renderer.domElement;
         canvas.style.width = "100%";
         canvas.style.height = "100%";
         canvas.style.display = "block";
         canvas.style.cursor = "grab";
-        canvas.setAttribute("aria-label", "Interactive exploded 3D stack of Takt QNX layers");
+        canvas.setAttribute("aria-label", "Interactive exploded 3D layers of Takt hardware architecture");
         container.appendChild(canvas);
 
         const scene = new THREE.Scene();
+        const pmremGenerator = new THREE.PMREMGenerator(renderer);
+        const envTexture = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+        scene.environment = envTexture;
+
         const camera = new THREE.PerspectiveCamera(
-          36,
+          34,
           Math.max(1, container.clientWidth) / Math.max(1, container.clientHeight),
           0.1,
           50
         );
-        camera.position.set(0.2, 1.9, 6.8);
-        camera.lookAt(0, 0.1, 0);
+        camera.position.set(0.2, 1.9, 6.7);
+        camera.lookAt(0, 0.05, 0);
 
-        scene.add(new THREE.AmbientLight(0xe0f2fe, 0.4));
-
-        const keyLight = new THREE.DirectionalLight(0xffffff, 2.3);
+        const keyLight = new THREE.DirectionalLight(0xffffff, 1.7);
         keyLight.position.set(4, 7, 5);
         scene.add(keyLight);
 
-        const cyanRim = new THREE.DirectionalLight(0x67e8f9, 1.6);
-        cyanRim.position.set(-5, 2, -4);
-        scene.add(cyanRim);
+        const rimLight = new THREE.DirectionalLight(0xd4d4d8, 0.7);
+        rimLight.position.set(-5, 2, -4);
+        scene.add(rimLight);
+
+        const grainTex = createMetalGrain(THREE);
+        const waferTex = createWaferSurface(THREE);
 
         const stackGroup = new THREE.Group();
-        stackGroup.rotation.set(0.18, -0.45, 0);
+        stackGroup.rotation.set(0.18, -0.46, 0);
         scene.add(stackGroup);
 
-        // Layer 0 (Bottom): Guardrail & Simplex HAC Base
+        // Layer 0: Brushed surgical steel Safety Guard base
         const layer0Mat = new THREE.MeshStandardMaterial({
-          color: 0x0c1913,
-          emissive: 0x00d959,
-          emissiveIntensity: 0.25,
-          metalness: 0.78,
+          color: 0x26292e,
+          metalness: 0.88,
+          roughness: 0.34,
+          roughnessMap: grainTex,
+        });
+        const layer0 = new THREE.Mesh(
+          new RoundedBoxGeometry(3.2, 0.19, 2.25, 3, 0.05),
+          layer0Mat
+        );
+
+        // Layer 1: Matte etched silicon INT8 Engine
+        const layer1Mat = new THREE.MeshStandardMaterial({
+          color: 0x242830,
+          map: waferTex,
+          metalness: 0.55,
           roughness: 0.28,
         });
-        const layer0 = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.18, 2.2), layer0Mat);
+        const layer1 = new THREE.Mesh(
+          new RoundedBoxGeometry(2.62, 0.14, 1.82, 3, 0.03),
+          layer1Mat
+        );
 
-        // Layer 1: Static-Arena INT8 AVX2 Die
-        const layer1Mat = new THREE.MeshStandardMaterial({
-          color: 0x0a1c2a,
-          emissive: 0x67e8f9,
-          emissiveIntensity: 0.4,
-          metalness: 0.65,
-          roughness: 0.22,
-        });
-        const layer1 = new THREE.Mesh(new THREE.BoxGeometry(2.65, 0.14, 1.8), layer1Mat);
-
-        // Layer 2: QNX 8.0 Microkernel Titanium Frame
+        // Layer 2: Machined natural titanium QNX Service housing
         const layer2Mat = new THREE.MeshStandardMaterial({
-          color: 0x26282e,
-          emissive: 0x6366f1,
-          emissiveIntensity: 0.12,
-          metalness: 0.9,
-          roughness: 0.25,
+          color: 0x5c6066,
+          metalness: 0.92,
+          roughness: 0.3,
+          roughnessMap: grainTex,
         });
-        const layer2 = new THREE.Mesh(new THREE.BoxGeometry(3.05, 0.2, 2.08), layer2Mat);
+        const layer2 = new THREE.Mesh(
+          new RoundedBoxGeometry(3.05, 0.2, 2.1, 3, 0.05),
+          layer2Mat
+        );
 
-        // Layer 3 (Top): Client IPC Glass
+        // Layer 3: Smoked optical sapphire App Connection top plate
         const layer3Mat = new THREE.MeshPhysicalMaterial({
-          color: 0x1e3a5f,
-          emissive: 0x2997ff,
-          emissiveIntensity: 0.22,
-          metalness: 0.12,
-          roughness: 0.1,
-          transparent: true,
-          opacity: 0.72,
+          color: 0x13171d,
+          metalness: 0.05,
+          roughness: 0.08,
+          transmission: 0.55,
+          ior: 1.52,
+          thickness: 0.08,
           clearcoat: 1.0,
+          transparent: true,
+          opacity: 0.85,
         });
-        const layer3 = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.09, 1.95), layer3Mat);
+        const layer3 = new THREE.Mesh(
+          new RoundedBoxGeometry(2.88, 0.08, 1.96, 3, 0.025),
+          layer3Mat
+        );
 
         const layers = [layer0, layer1, layer2, layer3];
         const materials = [layer0Mat, layer1Mat, layer2Mat, layer3Mat];
         layers.forEach((m) => stackGroup.add(m));
 
-        const assembledY = [-0.26, -0.09, 0.09, 0.25];
-        const explodedY = [-1.18, -0.36, 0.44, 1.18];
+        const assembledY = [-0.25, -0.08, 0.09, 0.24];
+        const explodedY = [-1.15, -0.35, 0.42, 1.12];
         const currentY = [...explodedY];
 
         let isDragging = false;
@@ -236,17 +294,13 @@ export function TaktExplodedStack3D() {
             layers[i].position.y = currentY[i];
 
             const isSelected = activeLayerRef.current === i;
-            const targetScale = isSelected ? 1.045 : 1.0;
+            const targetScale = isSelected ? 1.04 : 1.0;
             layers[i].scale.x += (targetScale - layers[i].scale.x) * 0.12;
             layers[i].scale.z += (targetScale - layers[i].scale.z) * 0.12;
-
-            const baseEmissive = i === 1 ? 0.4 : i === 0 ? 0.25 : i === 3 ? 0.22 : 0.12;
-            materials[i].emissiveIntensity +=
-              ((isSelected ? baseEmissive + 0.35 : baseEmissive) - materials[i].emissiveIntensity) * 0.12;
           }
 
           if (!isDragging && !reduceMotion) {
-            stackGroup.rotation.y += 0.0022;
+            stackGroup.rotation.y += 0.0018;
           }
 
           renderer.render(scene, camera);
@@ -260,6 +314,10 @@ export function TaktExplodedStack3D() {
           canvas.removeEventListener("pointermove", onPointerMove);
           canvas.removeEventListener("pointerup", onPointerUp);
           canvas.removeEventListener("pointercancel", onPointerUp);
+          grainTex.dispose();
+          waferTex.dispose();
+          envTexture.dispose();
+          pmremGenerator.dispose();
           layers.forEach((m) => m.geometry.dispose());
           materials.forEach((m) => m.dispose());
           renderer.dispose();
@@ -287,8 +345,8 @@ export function TaktExplodedStack3D() {
   return (
     <div className="mx-auto w-full max-w-[1050px] overflow-hidden rounded-[28px] border border-[#333336] bg-black">
       <div className="grid gap-0 lg:grid-cols-[1.25fr_0.95fr]">
-        {/* 3D Viewport */}
-        <div className="relative h-[340px] w-full border-b border-[#333336] bg-[radial-gradient(ellipse_at_center,rgba(41,151,255,0.12)_0%,rgba(0,0,0,0)_68%)] sm:h-[420px] lg:border-b-0 lg:border-r">
+        {/* Studio PBR 3D Viewport */}
+        <div className="relative h-[340px] w-full border-b border-[#333336] bg-black sm:h-[420px] lg:border-b-0 lg:border-r">
           {!webglFailed ? (
             <div ref={containerRef} className="h-full w-full" />
           ) : (
@@ -304,61 +362,46 @@ export function TaktExplodedStack3D() {
             </div>
           )}
 
-          {/* Assemble / Explode pill toggle */}
-          <div className="absolute left-5 top-5 z-10 flex items-center gap-2">
+          <div className="absolute left-5 top-5 z-10">
             <button
               type="button"
               onClick={() => setExploded((prev) => !prev)}
-              className="inline-flex h-[36px] items-center rounded-[980px] border border-[#6e6e73] bg-black/75 px-4 text-xs font-medium text-[#f5f5f7] backdrop-blur-md transition-colors hover:border-[#2997ff] hover:text-white"
+              className="inline-flex h-[34px] items-center rounded-[980px] border border-[#6e6e73] bg-black/80 px-4 text-xs text-[#f5f5f7] backdrop-blur-md transition-colors hover:border-white hover:text-white"
             >
-              {exploded ? "Assemble Stack" : "Explode Layers"}
+              {exploded ? "Assemble" : "Explode"}
             </button>
           </div>
-          <span className="pointer-events-none absolute bottom-4 left-5 font-mono text-[11px] text-[#86868b]">
-            Drag to rotate · Click layer on right to isolate
+          <span className="pointer-events-none absolute bottom-4 left-5 text-xs text-[#86868b]">
+            Drag to rotate
           </span>
         </div>
 
-        {/* Layer Inspector */}
+        {/* Clean Plain-English Layer Inspector */}
         <div className="flex flex-col justify-between bg-[#161617] p-6 sm:p-8">
-          <div>
-            <div className="font-mono text-xs uppercase tracking-wider text-[#86868b]">
-              Microkernel Isolation Stack
-            </div>
-            <div className="mt-4 space-y-2.5">
-              {STACK_LAYERS.map((layer) => {
-                const selected = layer.index === activeLayer;
-                return (
-                  <button
-                    key={layer.id}
-                    type="button"
-                    onClick={() => setActiveLayer(layer.index)}
-                    className={`w-full rounded-[18px] border px-4 py-3 text-left transition-colors ${
-                      selected
-                        ? "border-[#2997ff] bg-black text-white"
-                        : "border-[#333336] bg-[#1d1d1f]/60 text-[#86868b] hover:border-[#6e6e73] hover:text-[#f5f5f7]"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="text-sm font-semibold">{layer.title}</span>
-                      <span
-                        className="h-2.5 w-2.5 shrink-0 rounded-full"
-                        style={{ backgroundColor: layer.accent }}
-                        aria-hidden="true"
-                      />
-                    </div>
-                    <div className="mt-0.5 text-xs text-[#86868b]">{layer.subtitle}</div>
-                  </button>
-                );
-              })}
-            </div>
+          <div className="space-y-2.5">
+            {STACK_LAYERS.map((layer) => {
+              const selected = layer.index === activeLayer;
+              return (
+                <button
+                  key={layer.id}
+                  type="button"
+                  onClick={() => setActiveLayer(layer.index)}
+                  className={`w-full rounded-[18px] border px-4 py-3.5 text-left transition-colors ${
+                    selected
+                      ? "border-[#f5f5f7] bg-black text-white"
+                      : "border-[#333336] bg-[#1d1d1f]/60 text-[#86868b] hover:border-[#6e6e73] hover:text-[#f5f5f7]"
+                  }`}
+                >
+                  <div className="text-sm font-semibold">{layer.title}</div>
+                  <div className="mt-0.5 text-xs text-[#86868b]">{layer.subtitle}</div>
+                </button>
+              );
+            })}
           </div>
 
           <div className="mt-6 rounded-[18px] border border-[#333336] bg-black p-4">
             <div className="font-mono text-[11px] text-[#2997ff]">{currentInfo.apis}</div>
-            <div className="mt-2 text-sm font-medium text-[#f5f5f7]">
-              {currentInfo.verifiedFact}
-            </div>
+            <div className="mt-2 text-sm text-[#f5f5f7]">{currentInfo.verifiedFact}</div>
           </div>
         </div>
       </div>
