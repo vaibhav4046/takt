@@ -5,7 +5,7 @@ const REFERENCES = [
     id: "[1]",
     citation:
       "Barak Or (May 2026), 'Silent Failures in Physical AI: A Literature Review of Runtime Action Authorization for Autonomous Systems', arXiv:2606.00090.",
-    role: "Runtime action authorization, stale-sensor checks, and safe-set projection.",
+    role: "Conservative runtime authorization G_rob(a_t), stale-epoch checks, and safe-set projection Pi_{A_safe}(a_t).",
   },
   {
     id: "[2]",
@@ -17,7 +17,7 @@ const REFERENCES = [
     id: "[3]",
     citation:
       "Alan Burns & Robert I. Davis (2026, 14th Ed.), 'Mixed Criticality Systems — A Review', University of York.",
-    role: "Dual-criticality HI/LO Adaptive Mixed-Criticality mode switching.",
+    role: "Dual-criticality HI/LO Adaptive Mixed-Criticality (AMC) mode switching.",
   },
   {
     id: "[4]",
@@ -29,12 +29,12 @@ const REFERENCES = [
     id: "[5]",
     citation:
       "Robert David et al. (MLSys 2021), 'TensorFlow Lite Micro: Embedded Machine Learning on TinyML Systems', arXiv:2010.08678.",
-    role: "Flat memory-mapped model layout and compile-time pre-planned tensor arena.",
+    role: "Flat mmap model layout and compile-time pre-planned tensor arena.",
   },
   {
     id: "[6]",
     citation: "Lui Sha (IEEE Software, July 2001), 'Using Simplicity to Control Complexity'.",
-    role: "Simplex architecture fallback from neural policy to deterministic safe baseline.",
+    role: "Simplex architecture fallback from neural policy to deterministic HAC safe baseline.",
   },
   {
     id: "[7]",
@@ -47,137 +47,136 @@ export default function PaperPage() {
   const { qnxTargetMetrics, models } = VERIFIED_HOST_EVIDENCE;
 
   return (
-    <div className="min-h-screen bg-black pb-24 pt-10 text-[#f5f5f7]">
-      <article className="mx-auto max-w-[960px] space-y-12 px-5 sm:px-8">
-        <header className="rounded-[28px] bg-[#1d1d1f] p-8 sm:p-12">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <span className="text-xs font-medium uppercase tracking-widest text-[#86868b]">
-              Technical Whitepaper · QNX OS 8.0
-            </span>
-            <a href="/whitepaper.tex" download className="pill-primary h-[40px] px-5 text-xs font-normal">
-              Download whitepaper.tex
-            </a>
-          </div>
-          <h1 className="type-heading-lg mt-5 text-white">
-            Takt: Deterministic AI Inference and Safety Guardrails Inside QNX 8.0
-          </h1>
-          <p className="type-lead mt-4 max-w-[780px] text-[#86868b]">
-            Isolating neural network inference, shared-memory IPC, and physical action limits inside a
-            dedicated QNX resource manager with zero allocation on the hot path.
-          </p>
-        </header>
+    <article className="mx-auto max-w-[960px] space-y-8">
+      <header className="panel p-6 sm:p-10">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <span className="font-mono text-xs uppercase tracking-wider text-[#06B6D4]">
+            Technical Whitepaper · QNX OS 8.0
+          </span>
+          <a
+            href="/whitepaper.tex"
+            download
+            className="rounded border border-[#06B6D4] bg-[#06B6D4]/20 px-4 py-2 font-mono text-xs font-semibold text-[#E8EDF5] hover:bg-[#06B6D4]/30"
+          >
+            Download IEEE LaTeX (.tex)
+          </a>
+        </div>
+        <h1 className="mt-4 text-2xl font-bold text-[#E8EDF5] sm:text-3xl">
+          Takt (/dev/takt0): Deterministic INT8 AI Inference and OS-Enforced Action Guardrails on QNX 8.0
+        </h1>
+        <p className="mt-3 text-sm leading-relaxed text-[#94A3B8]">
+          Isolating neural inference, shared-memory IPC, and physical action safety inside a QNX OS
+          8.0 microkernel resource manager with zero hot-path heap allocation, strict C11 runtime
+          enforcement verified bit-for-bit against a <code>#![no_std]</code> Rust reference core,
+          and clear plane separation from operator voice/MCP tooling.
+        </p>
+      </header>
 
-        <section className="mx-auto max-w-[780px] space-y-5">
-          <h2 className="type-card-heading text-white">1. Summary</h2>
-          <p className="type-body text-[#86868b] leading-relaxed">
-            Autonomous machines run fast balance and braking loops alongside slower reasoning tasks.
-            When safety checks live inside the same memory space as client apps, memory corruption or
-            CPU starvation can silently stall or bypass actuator limits. Takt moves both model
-            execution and runtime safety authorization behind <code className="text-[#f5f5f7]">/dev/takt0</code>,
-            keeping model weights and policy limits unreachable from untrusted processes.
-          </p>
-          <div className="grid gap-4 pt-2 sm:grid-cols-2">
-            <div className="rounded-[24px] border border-[#2c2c2e] bg-[#161617] p-5">
-              <div className="text-xs font-medium text-[#f5f5f7]">Integer-Only Compute</div>
-              <div className="mt-2 font-mono text-xs text-[#86868b]">
-                acc_i32 = bias_i32 + sum((a_i8 - Z_a) * w_i8)
-              </div>
-              <p className="mt-2 text-xs text-[#86868b]">
-                Runs pure integer arithmetic with dyadic rescaling and zero floating-point inner-loop ops.
-              </p>
+      <section className="panel p-6 sm:p-8 space-y-4">
+        <h2 className="text-lg font-bold text-[#E8EDF5]">1. Architectural Formulation</h2>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="rounded border border-[#222833] bg-[#090B0E] p-4">
+            <div className="font-mono text-xs font-semibold text-[#06B6D4]">Integer-Only Compute</div>
+            <div className="mt-2 font-mono text-xs text-[#E8EDF5]">
+              acc_i32 = bias_i32 + sum((a_i8 - Z_a) * w_i8)
             </div>
-            <div className="rounded-[24px] border border-[#2c2c2e] bg-[#161617] p-5">
-              <div className="text-xs font-medium text-[#f5f5f7]">Runtime Action Safety</div>
-              <div className="mt-2 font-mono text-xs text-[#86868b]">
-                G_rob(a_t) = I[q_t(a_t) &lt;= 0], a~ = Pi(a_t)
-              </div>
-              <p className="mt-2 text-xs text-[#86868b]">
-                Evaluates worst-case margins inside strict C11 runtime (takt_safety_c11.c, verified bit-exact against #![no_std] core_rust/) and triggers Simplex fallback on hard faults.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section className="rounded-[28px] border border-[#2c2c2e] bg-[#1d1d1f] p-8 sm:p-10 space-y-6">
-          <div>
-            <h2 className="type-card-heading text-white">2. Verified QNX OS 8.0 Benchmarks</h2>
-            <p className="mt-1 text-sm text-[#86868b]">
-              Environment: {VERIFIED_HOST_EVIDENCE.environment}. Internal QNX 8.0 configuration benchmarks only.
+            <p className="mt-2 text-xs text-[#94A3B8]">
+              Runs pure integer arithmetic with dyadic rescaling (0 floating-point ops inside inner loops).
             </p>
           </div>
-
-          <div className="overflow-x-auto rounded-[20px] border border-[#2c2c2e] bg-black p-5">
-            <table className="w-full border-collapse font-mono text-xs">
-              <thead>
-                <tr className="border-b border-[#2c2c2e] text-left text-[#86868b]">
-                  <th className="py-2.5 pr-4">Configuration</th>
-                  <th className="py-2.5 pr-4">Footprint</th>
-                  <th className="py-2.5 pr-4">Median (p50)</th>
-                  <th className="py-2.5 pr-4">Tail (p99)</th>
-                  <th className="py-2.5">Outcome</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#2c2c2e]/60 text-[#f5f5f7]">
-                {models.map((m) => (
-                  <tr key={m.model}>
-                    <td className="py-3 pr-4 font-semibold">{m.model} (bare compute)</td>
-                    <td className="py-3 pr-4">
-                      {m.taktBytes.toLocaleString()} B ({m.arenaBytes} B arena)
-                    </td>
-                    <td className="py-3 pr-4 text-[#f5f5f7]">{m.p50Ns} ns</td>
-                    <td className="py-3 pr-4">{m.p99Ns} ns</td>
-                    <td className="py-3 text-[#00d959]">
-                      {m.maxDiffPyVsCSimdQ8}-diff INT32 ({(m.argmaxAgreement * 100).toFixed(1)}% argmax)
-                    </td>
-                  </tr>
-                ))}
-                <tr>
-                  <td className="py-3 pr-4 font-semibold">/dev/takt0 IPC (LO Contention)</td>
-                  <td className="py-3 pr-4">Full MsgSend + Guard</td>
-                  <td className="py-3 pr-4">
-                    {qnxTargetMetrics.preemptionInternalComparison.phaseALoContention.p50Us} us
-                  </td>
-                  <td className="py-3 pr-4">
-                    {qnxTargetMetrics.preemptionInternalComparison.phaseALoContention.p99Us} us
-                  </td>
-                  <td className="py-3 text-[#86868b]">
-                    0 shed ({qnxTargetMetrics.preemptionInternalComparison.phaseALoContention.agentSent.toLocaleString()} LO)
-                  </td>
-                </tr>
-                <tr>
-                  <td className="py-3 pr-4 font-semibold">/dev/takt0 IPC (HI Isolated + tracelogger)</td>
-                  <td className="py-3 pr-4">Full MsgSend + Guard</td>
-                  <td className="py-3 pr-4 text-[#00d959]">
-                    {qnxTargetMetrics.preemptionInternalComparison.phaseBHiIsolated.p50Us} us
-                  </td>
-                  <td className="py-3 pr-4 text-[#00d959]">
-                    {qnxTargetMetrics.preemptionInternalComparison.phaseBHiIsolated.p99Us} us
-                  </td>
-                  <td className="py-3 text-[#2997ff]">
-                    {qnxTargetMetrics.preemptionInternalComparison.phaseBHiIsolated.agentShed.toLocaleString()} /{" "}
-                    {qnxTargetMetrics.preemptionInternalComparison.phaseBHiIsolated.agentSent.toLocaleString()} LO shed (proof3_kernel_trace.txt)
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+          <div className="rounded border border-[#222833] bg-[#090B0E] p-4">
+            <div className="font-mono text-xs font-semibold text-[#10B981]">Strict C11 + Rust Reference</div>
+            <div className="mt-2 font-mono text-xs text-[#E8EDF5]">
+              G_rob(a_t) = I[q_t(a_t) &lt;= 0], a~ = Pi(a_t)
+            </div>
+            <p className="mt-2 text-xs text-[#94A3B8]">
+              QNX ELF links <code>src/safety/takt_safety_c11.c</code> (<code>-Werror</code>,{" "}
+              <code>USE_RUST_CORE=0</code>), cross-verified against 10/10 host tests in{" "}
+              <code>core_rust/</code>.
+            </p>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section className="mx-auto max-w-[780px] space-y-4">
-          <h2 className="type-card-heading text-white">3. References</h2>
-          <div className="divide-y divide-[#2c2c2e]">
-            {REFERENCES.map((ref) => (
-              <div key={ref.id} className="py-4 first:pt-1 last:pb-0">
-                <div className="text-sm font-medium text-[#f5f5f7]">
-                  <span className="mr-2 font-mono text-[#2997ff]">{ref.id}</span>
-                  {ref.citation}
-                </div>
-                <div className="mt-1 text-xs text-[#86868b]">{ref.role}</div>
+      <section className="panel p-6 sm:p-8 space-y-4">
+        <div>
+          <h2 className="text-lg font-bold text-[#E8EDF5]">2. Verified QNX OS 8.0 Benchmarks</h2>
+          <p className="mt-1 text-xs text-[#94A3B8]">
+            {VERIFIED_HOST_EVIDENCE.environment}. Internal QNX 8.0 benchmarks only (zero cross-OS comparisons).
+          </p>
+        </div>
+
+        <div className="overflow-x-auto rounded border border-[#222833] bg-[#090B0E] p-4">
+          <table className="w-full border-collapse font-mono text-xs">
+            <thead>
+              <tr className="border-b border-[#222833] text-left text-[#94A3B8]">
+                <th className="py-2 pr-4">Layer / Configuration</th>
+                <th className="py-2 pr-4">Footprint</th>
+                <th className="py-2 pr-4">Median (p50)</th>
+                <th className="py-2 pr-4">Tail (p99)</th>
+                <th className="py-2">Verified Evidence</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#222833]/60 text-[#E8EDF5]">
+              {models.map((m) => (
+                <tr key={m.model}>
+                  <td className="py-2.5 pr-4 font-semibold">{m.model} (bare compute)</td>
+                  <td className="py-2.5 pr-4">
+                    {m.taktBytes.toLocaleString()} B ({m.arenaBytes} B arena)
+                  </td>
+                  <td className="py-2.5 pr-4 text-[#06B6D4]">{m.p50Ns} ns</td>
+                  <td className="py-2.5 pr-4">{m.p99Ns} ns</td>
+                  <td className="py-2.5 text-[#10B981]">
+                    {m.maxDiffPyVsCSimdQ8}-diff INT32 ({(m.argmaxAgreement * 100).toFixed(1)}% argmax)
+                  </td>
+                </tr>
+              ))}
+              <tr>
+                <td className="py-2.5 pr-4 font-semibold">/dev/takt0 IPC (LO Contention)</td>
+                <td className="py-2.5 pr-4">MsgSend + SHM + Guard</td>
+                <td className="py-2.5 pr-4">
+                  {qnxTargetMetrics.preemptionInternalComparison.phaseALoContention.p50Us} us
+                </td>
+                <td className="py-2.5 pr-4">
+                  {qnxTargetMetrics.preemptionInternalComparison.phaseALoContention.p99Us} us
+                </td>
+                <td className="py-2.5 text-[#94A3B8]">
+                  0 shed ({qnxTargetMetrics.preemptionInternalComparison.phaseALoContention.agentSent.toLocaleString()} LO)
+                </td>
+              </tr>
+              <tr>
+                <td className="py-2.5 pr-4 font-semibold">/dev/takt0 IPC (HI + tracelogger)</td>
+                <td className="py-2.5 pr-4">MsgSend + SHM + Guard</td>
+                <td className="py-2.5 pr-4 text-[#10B981]">
+                  {qnxTargetMetrics.preemptionInternalComparison.phaseBHiIsolated.p50Us} us
+                </td>
+                <td className="py-2.5 pr-4 text-[#10B981]">
+                  {qnxTargetMetrics.preemptionInternalComparison.phaseBHiIsolated.p99Us} us
+                </td>
+                <td className="py-2.5 text-[#06B6D4]">
+                  {qnxTargetMetrics.preemptionInternalComparison.phaseBHiIsolated.agentShed.toLocaleString()} /{" "}
+                  {qnxTargetMetrics.preemptionInternalComparison.phaseBHiIsolated.agentSent.toLocaleString()} LO shed (proof3_kernel_trace.txt)
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="panel p-6 sm:p-8 space-y-3">
+        <h2 className="text-lg font-bold text-[#E8EDF5]">3. Grounded Literature</h2>
+        <div className="divide-y divide-[#222833]">
+          {REFERENCES.map((ref) => (
+            <div key={ref.id} className="py-3 first:pt-1 last:pb-0">
+              <div className="text-sm font-medium text-[#E8EDF5]">
+                <span className="mr-2 font-mono text-[#06B6D4]">{ref.id}</span>
+                {ref.citation}
               </div>
-            ))}
-          </div>
-        </section>
-      </article>
-    </div>
+              <div className="mt-1 text-xs text-[#94A3B8]">{ref.role}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </article>
   );
 }

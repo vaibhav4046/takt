@@ -1,0 +1,39 @@
+{
+  "slot_id": 0,
+  "action_dim": 4,
+  "max_sensor_age_us": 20000,
+  "ood_abs_sum_limit": 4200,
+  "allowed_policy_uid": 0,
+  "deadline_budget_us": 500,
+  "amc_mode": "LO",
+  "action_min_milli": [
+    -450,
+    0,
+    -120000,
+    -500
+  ],
+  "action_max_milli": [
+    450,
+    1000,
+    120000,
+    500
+  ],
+  "uncertainty_margin_milli": [
+    25,
+    20,
+    5000,
+    25
+  ],
+  "max_rate_delta_milli": [
+    120,
+    400,
+    35000,
+    180
+  ],
+  "hac_safe_action_milli": [
+    0,
+    800,
+    0,
+    -200
+  ]
+}

@@ -11,8 +11,12 @@ QNX_ARCH_X86   ?= gcc_ntox86_64
 QNX_ARCH_ARM64 ?= gcc_ntoaarch64le
 USE_RUST_CORE  ?= 0
 
-CFLAGS_COMMON  := -O2 -std=c11 -Wall -Wextra -Iinclude -Isrc
-QNX_LIBS       := -lslog2 -lm
+# Optional QNX 8.0 binary hardening flags (pass HARDEN=1): stack canaries + RELRO/BIND_NOW + fortify
+HARDEN_CFLAGS  ?= -fstack-protector-strong -D_FORTIFY_SOURCE=2
+HARDEN_LDFLAGS ?= -Wl,-z,relro,-z,now
+
+CFLAGS_COMMON  := -O2 -std=c11 -Wall -Wextra -Iinclude -Isrc $(if $(filter 1,$(HARDEN)),$(HARDEN_CFLAGS),)
+QNX_LIBS       := -lslog2 -lm $(if $(filter 1,$(HARDEN)),$(HARDEN_LDFLAGS),)
 
 BUILD_X86      := build/qnx_x86_64
 BUILD_ARM64    := build/qnx_aarch64le

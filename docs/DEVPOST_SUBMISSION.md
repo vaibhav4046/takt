@@ -82,6 +82,12 @@ Enterprise OEMs cannot ship an uncertified open-source binary directly into a pr
 | `src/clients/takt_cli.c` | `cmd_shm_acl_test`, `cmd_adversarial_50`, `cmd_bench_10k` | `shm_open_handle()`, `devctl()`, cross-UID `EPERM`/`EACCES` proof |
 | `Makefile` & `core_rust/.cargo/config.toml` | `qnx-x86`, `qnx-aarch64` | `qcc -Vgcc_ntox86_64`, `qcc -Vgcc_ntoaarch64le`, `x86_64-pc-nto-qnx800` / `aarch64-unknown-nto-qnx800` |
 
+### Operator Plane Integrations (Non-RT Control Plane)
+- **Precision Engineering SVGs:** Interactive microkernel blueprint (`TaktMicrokernelSchematicSVG`), live Simplex/AMC state diagram (`SimplexAmcDiagramSVG`), and `ClockCycles()` oscilloscope (`ClockCyclesOscilloscopeSVG`) with zero WebGL bloat.
+- **AssemblyAI v3 Full-Duplex Voice Operator:** Barge-in-capable STT (`assemblyai-stt-3-7-realtime-agent`) + TTS (`assemblyai-tts-1`) via scoped 60-second server-minted tokens that executes real policy edits, fault drills, cron jobs, and `takt_policy.h` downloads.
+- **Official MCP Server (`mcp/takt_mcp_server.py`):** Exposes 8 tools and 3 resources over `stdio` and Streamable HTTP (`127.0.0.1:8766/mcp`) verified by `mcp/test_mcp.py`.
+- **24/7 Proactive Cron Ops (`tools/takt_cron.py`):** Continuous heap-leak, watchdog liveness, ONNX SHA-256 parity, `slog2` intrusion, and policy-drift checks.
+
 ### Verified Live QNX OS 8.0 QEMU Results (All 7 Proofs Passed — Zero QNX-vs-Linux Comparisons)
 - **Live QNX Target (`docs/evidence/env_probe.log`):** `QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64` on QEMU 8.2.2 `/dev/kvm` (`2 vCPUs @ 2894 MHz`, `1023 MB` RAM), cross-compiled via `qcc 12.2.0` (`gcc_ntox86_64` & `gcc_ntoaarch64le` ELF binaries).
 - **Proof 1 (Zero-Malloc Flat Memory):** `pidin -p taktd mem` remained completely flat at **`84K` heap** (`1268K` code, `16M` data) before and after `10,000` consecutive inferences; `0` allocator symbols in hot-path objects (`nm -u`).

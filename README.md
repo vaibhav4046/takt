@@ -126,8 +126,10 @@ make -j4 qnx-aarch64 USE_RUST_CORE=0
 QNX_IMG=~/qnx800/qsti/qnx800-x86_64.img ./scripts/run_qemu.sh
 ./scripts/verify.sh
 
-# 5. Optional: Launch Telemetry Bridge + Web Operator Console
-python3 tools/takt_bridge.py
+# 5. Launch Bridge, Standard MCP Server, 24/7 Cron Ops & Web Console
+python3 tools/takt_bridge.py &
+python3 mcp/takt_mcp_server.py --transport streamable-http --port 8766 &
+python3 tools/takt_cron.py --daemon --auto-mitigate &
 cd web && npm install && npm run dev
 ```
 
@@ -137,7 +139,9 @@ cd web && npm install && npm run dev
 
 * **Master Spec:** [`docs/SPEC.md`](docs/SPEC.md)
 * **Technical Whitepaper (7 Grounded Papers):** [`docs/WHITEPAPER.md`](docs/WHITEPAPER.md) · [`docs/whitepaper.tex`](docs/whitepaper.tex)
-* **Public Live Console & Telemetry Portal:** [https://takt-qnx.vercel.app](https://takt-qnx.vercel.app) ([`web/`](web/))
+* **Public Live Console & Telemetry Portal:** [https://takt-qnx.vercel.app](https://takt-qnx.vercel.app) ([`web/`](web/) — precision SVG instrumentation + AssemblyAI v3 full-duplex voice action plane)
+* **Official MCP Server (`takt-mcp`, 8 tools / 3 resources):** [`mcp/takt_mcp_server.py`](mcp/takt_mcp_server.py) · [`mcp/test_mcp.py`](mcp/test_mcp.py)
+* **24/7 Proactive Cron Ops Daemon:** [`tools/takt_cron.py`](tools/takt_cron.py)
 * **Official-Format 25-Minute QNX Codelab:** [https://takt-qnx.vercel.app/codelab](https://takt-qnx.vercel.app/codelab) (Markdown mirror: [`docs/codelab.md`](docs/codelab.md))
 * **Independent 9-Judge + Karpathy Audit Ledger:** [`JUDGING_LEDGER.md`](JUDGING_LEDGER.md)
 

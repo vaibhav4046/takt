@@ -2,31 +2,37 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTaktActions } from "@/components/TaktActionContext";
 
 const NAV_LINKS = [
   { href: "/", label: "Overview" },
   { href: "/console", label: "Console" },
-  { href: "/paper", label: "Paper" },
-  { href: "/codelab", label: "Guide" },
+  { href: "/paper", label: "Whitepaper" },
+  { href: "/codelab", label: "Codelab" },
 ];
 
 export function NavBar() {
   const pathname = usePathname();
+  const { telemetry, amcMode } = useTaktActions();
 
   return (
-    <header className="sticky top-3 z-40 w-full px-4 pt-3">
+    <header className="sticky top-0 z-40 border-b border-[#222833] bg-[#090B0E]/90 backdrop-blur-md">
       <nav
         aria-label="Primary Takt navigation"
-        className="mx-auto flex h-[48px] max-w-[980px] items-center justify-between rounded-[16px] bg-[rgba(18,18,18,0.78)] px-4 backdrop-blur-[20px] [box-shadow:0_0_0_1px_rgb(40,40,42)] sm:px-5"
+        className="mx-auto flex h-14 max-w-[1220px] items-center justify-between gap-2 px-4 sm:px-6"
       >
-        <Link
-          href="/"
-          className="text-[17px] font-semibold tracking-[-0.015em] text-[#f5f5f7] transition-colors hover:text-white"
-        >
-          Takt
+        <Link href="/" className="flex items-center gap-2 shrink-0">
+          <span
+            className={`h-2 w-2 rounded-full ${
+              telemetry.connected ? "bg-[#10B981]" : "bg-[#06B6D4]"
+            }`}
+            aria-hidden="true"
+          />
+          <span className="font-mono text-sm font-bold tracking-tight text-[#E8EDF5]">Takt</span>
+          <span className="hidden font-mono text-xs text-[#94A3B8] sm:inline">/dev/takt0</span>
         </Link>
 
-        <ul className="flex items-center gap-4 sm:gap-7">
+        <ul className="flex items-center gap-3 sm:gap-6">
           {NAV_LINKS.map((item) => {
             const active = pathname === item.href;
             return (
@@ -34,8 +40,8 @@ export function NavBar() {
                 <Link
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`text-xs sm:text-[13px] transition-colors ${
-                    active ? "font-medium text-white" : "text-[#86868b] hover:text-[#f5f5f7]"
+                  className={`font-mono text-xs sm:text-[13px] transition-colors ${
+                    active ? "font-semibold text-[#06B6D4]" : "text-[#94A3B8] hover:text-[#E8EDF5]"
                   }`}
                 >
                   {item.label}
@@ -45,12 +51,17 @@ export function NavBar() {
           })}
         </ul>
 
-        <Link
-          href="/console"
-          className="inline-flex h-[30px] items-center justify-center whitespace-nowrap rounded-[980px] bg-[#0071e3] px-3.5 text-xs font-normal text-white transition-colors hover:bg-[#0076df] active:bg-[#006edb]"
-        >
-          Open Console
-        </Link>
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="hidden rounded border border-[#222833] bg-[#11151B] px-2 py-1 font-mono text-[10px] text-[#94A3B8] md:inline">
+            AMC: {amcMode}
+          </span>
+          <Link
+            href="/console"
+            className="rounded border border-[#06B6D4]/70 bg-[#06B6D4]/15 px-3 py-1.5 font-mono text-xs font-medium text-[#E8EDF5] hover:bg-[#06B6D4]/25"
+          >
+            Console
+          </Link>
+        </div>
       </nav>
     </header>
   );

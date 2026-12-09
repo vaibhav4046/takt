@@ -2,12 +2,9 @@
 """
 Takt Local Telemetry Propagator Bridge (tools/takt_bridge.py)
 
-Streams live QNX 8.0 QEMU /dev/takt0 telemetry over RFC 6455 WebSocket
-(ws://localhost:8765) to the Takt Vercel/Next.js Operator Console — zero external
-Python dependencies required (pure stdlib asyncio + hashlib + base64).
-
-When live QEMU SSH is unreachable, cleanly streams the latest verified trace
-from docs/evidence/ with explicit provenance metadata ("VERIFIED_REPLAY" vs "LIVE_QEMU").
+Streams live QNX 8.0 QEMU /dev/takt0 telemetry + 24/7 cron status over RFC 6455 WebSocket
+(ws://127.0.0.1:8765) to the Takt Operator Console and accepts bi-directional operator commands
+(SET_POLICY, FORCE_MODE, RUN_CRON) with zero external Python dependencies.
 
 SPDX-License-Identifier: Apache-2.0
 """
@@ -21,6 +18,7 @@ import json
 import os
 import struct
 import subprocess
+import sys
 import time
 from pathlib import Path
 from typing import Dict, Set
@@ -48,60 +46,98 @@ def ws_encode_text(payload: str) -> bytes:
     return header + data
 
 
-def poll_qnx_telemetry() -> Dict:
-    cmd = [
-        "ssh",
-        "-p",
-        QNX_PORT,
-        "-o",
-        "StrictHostKeyChecking=no",
-        "-o",
-        "BatchMode=yes",
-        "-o",
-        "ConnectTimeout=1",
-        f"{QNX_USER}@{QNX_HOST}",
-        f"{REMOTE_CLI} --telemetry",
-    ]
+def ws_decode_client_frame(raw: bytes) -> str | None:
+    if len(raw) < 2:
+        return None
+    opcode = raw[0] & 0x0F
+    if opcode == 0x8:
+        return None
+    masked = (raw[1] & 0x80) != 0
+    length = raw[1] & 0x7F
+    idx = 2
+    if length == 126 and len(raw) >= 4:
+        length = struct.unpack("!H", raw[2:4])[0]
+        idx = 4
+    elif length == 127 and len(raw) >= 10:
+        length = struct.unpack("!Q", raw[2:10])[0]
+        idx = 10
+    if masked and len(raw) >= idx + 4 + length:
+        mask = raw[idx : idx + 4]
+        payload = bytearray(raw[idx + 4 : idx + 4 + length])
+        for i in range(length):
+            payload[i] ^= mask[i % 4]
+        return payload.decode("utf-8", errors="ignore")
+    if not masked and len(raw) >= idx + length:
+        return raw[idx : idx + length].decode("utf-8", errors="ignore")
+    return None
+
+
+def _run_ssh(cmd_str: str) -> subprocess.CompletedProcess | None:
     try:
-        res = subprocess.run(cmd, capture_output=True, text=True, timeout=2.5)
-        if res.returncode == 0 and res.stdout.strip().startswith("{"):
-            data = json.loads(res.stdout)
-            data["source"] = "LIVE_QNX_8_0_QEMU"
-            data["timestamp_ms"] = int(time.time() * 1000)
-            return data
+        return subprocess.run(
+            [
+                "ssh",
+                "-p",
+                QNX_PORT,
+                "-o",
+                "StrictHostKeyChecking=no",
+                "-o",
+                "BatchMode=yes",
+                "-o",
+                "ConnectTimeout=1",
+                f"{QNX_USER}@{QNX_HOST}",
+                cmd_str,
+            ],
+            capture_output=True,
+            text=True,
+            timeout=2.5,
+        )
     except Exception:
-        pass
+        return None
 
-    # Fallback: read captured evidence file if present
-    ev = ROOT / "docs" / "evidence" / "captured_telemetry.json"
-    if ev.exists():
-        data = json.loads(ev.read_text(encoding="utf-8"))
-        data["source"] = "VERIFIED_QNX_8_0_REPLAY"
-        data["timestamp_ms"] = int(time.time() * 1000)
-        return data
 
-    host_ev = ROOT / "docs" / "evidence" / "01_host_parity_and_simd.json"
-    if host_ev.exists():
-        h = json.loads(host_ev.read_text(encoding="utf-8"))
-        b = h["models"][0]["host_x86_64_bench"]
-        return {
-            "source": "HOST_X86_64_HARNESS_REPLAY",
-            "timestamp_ms": int(time.time() * 1000),
-            "amc_mode": "LO",
-            "simd_backend": b["simd_backend"],
-            "active_models": len(h["models"]),
-            "active_shm_slots": 0,
-            "heap_allocs_hotpath": 0,
-            "p50_cycles": b["p50_cycles"],
-            "p95_cycles": b["p95_cycles"],
-            "p99_cycles": b["p99_cycles"],
-            "max_cycles": b["max_cycles"],
-            "p50_ns": b["p50_ns"],
-            "p99_ns": b["p99_ns"],
-            "throughput_ips": b["throughput_ips"],
-        }
+def poll_qnx_telemetry() -> Dict:
+    res = _run_ssh(f"{REMOTE_CLI} --telemetry")
+    payload: Dict = {}
+    if res and res.returncode == 0 and res.stdout.strip().startswith("{"):
+        payload = json.loads(res.stdout)
+        payload["source"] = "LIVE_QNX_8_0_QEMU"
+    else:
+        ev = ROOT / "docs" / "evidence" / "captured_telemetry.json"
+        if ev.exists():
+            payload = json.loads(ev.read_text(encoding="utf-8"))
+            payload["source"] = "VERIFIED_QNX_8_0_REPLAY"
+        else:
+            payload = {"source": "OFFLINE"}
 
-    return {"source": "OFFLINE", "timestamp_ms": int(time.time() * 1000)}
+    payload["timestamp_ms"] = int(time.time() * 1000)
+    cron_file = ROOT / "docs" / "evidence" / "cron_history.json"
+    if cron_file.exists():
+        try:
+            payload["cron_jobs"] = json.loads(cron_file.read_text(encoding="utf-8")).get("jobs", [])
+        except Exception:
+            pass
+    return payload
+
+
+def handle_operator_command(msg_text: str) -> None:
+    try:
+        cmd = json.loads(msg_text)
+    except Exception:
+        return
+    ctype = cmd.get("type")
+    if ctype == "RUN_CRON":
+        job = str(cmd.get("job_id", "all"))
+        subprocess.run(
+            [sys.executable, str(ROOT / "tools" / "takt_cron.py"), "--once", "--job", job],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+    elif ctype in ("SET_POLICY", "FORCE_MODE"):
+        mode = str(cmd.get("amc_mode", "")).lower()
+        if mode in ("lo", "hi"):
+            _run_ssh(f"{REMOTE_CLI} --mode {mode}")
 
 
 async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
@@ -130,9 +166,12 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
         CLIENTS.add(writer)
 
         while not reader.at_eof():
-            chunk = await reader.read(1024)
+            chunk = await reader.read(2048)
             if not chunk:
                 break
+            decoded = ws_decode_client_frame(chunk)
+            if decoded:
+                await asyncio.to_thread(handle_operator_command, decoded)
     except Exception:
         pass
     finally:
