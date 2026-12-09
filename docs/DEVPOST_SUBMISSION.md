@@ -1,0 +1,88 @@
+# Takt (`/dev/takt0`) — Ready-to-Paste Devpost Submission Packet
+
+## Form Fields
+
+- **Project Title:** `Takt (/dev/takt0)`
+- **Tagline:** `Deterministic, zero-allocation INT8 AI inference and OS-enforced runtime action guardrails as a native QNX OS 8.0 microkernel device.`
+- **Primary Category:** `Low-level Software`
+- **Bonus Targets:** `Best Use of QNX-Specific Technologies ($3,500)` · `Best Codelab / Tutorial ($3,500)` · `Grand Prize ($10,000)`
+- **Public Code Repository URL:** `https://github.com/vaibhav4046/takt` *(Brand-new repository, not a fork; Apache-2.0 `LICENSE` auto-detected at root)*
+- **Live Demo / Interactive Telemetry Propagator URL:** `https://web-zeta-lilac-1c2b4xpp1n.vercel.app`
+- **Best Codelab / Tutorial URL:** `https://github.com/vaibhav4046/takt/blob/main/docs/codelab.md` *(Interactive web version: `https://web-zeta-lilac-1c2b4xpp1n.vercel.app/codelab`)*
+- **YouTube Demo URL (< 3:00):** `<RECORD AND PASTE YOUR PUBLIC YOUTUBE URL FOLLOWING docs/DEMO_SCRIPT_3MIN.md>`
+
+---
+
+## Build & Run Specification (Devpost Field)
+
+- **QNX Version:** BlackBerry QNX OS 8.0 (QNX SDP 8.0 via QNX Everywhere)
+- **Target Hardware / Emulator:** `x86_64` QNX 8.0 Quick Start Target Image (`com.qnx.qnx800.quickstart.qemu` or `mkqnximage --type=qemu --arch=x86_64 --build --run`, 512–1024 MB RAM, zero GPU passthrough) + `aarch64le` cross-compile verification (`qcc -Vgcc_ntoaarch64le`)
+- **Toolchains:** `qcc -Vgcc_ntox86_64`, `qcc -Vgcc_ntoaarch64le`, `gcc 13.3.0` (host parity), Python 3 (`numpy`, `onnx`, `onnxruntime`), Rust `1.98.1` (`#![no_std]` safety core + strict C11 fallback), Node.js 22+ (`web/`)
+- **Reproduce Commands:**
+  ```bash
+  source ~/qnx800/qnxsdp-env.sh
+  git clone https://github.com/vaibhav4046/takt.git && cd takt
+  python3 tools/onnx2takt.py
+  python3 tools/verify_parity.py
+  make -j4 qnx-x86 USE_RUST_CORE=0
+  make -j4 qnx-aarch64 USE_RUST_CORE=0
+  # Terminal 1: ./scripts/run_qemu.sh   (or mkqnximage --type=qemu --arch=x86_64 --build --run)
+  # Terminal 2: source ~/qnx800/qnxsdp-env.sh && ./scripts/verify.sh
+  ```
+
+---
+
+## Project Description (Paste Into Devpost Story)
+
+### The Pitch
+**Takt** turns AI inference into a first-class, certifiable **QNX OS 8.0** microkernel device (`/dev/takt0`) — uniting integer-only bounded INT8 inference, capability-scoped zero-copy tensor IPC (`shm_create_handle()`), and un-jailbreakable `#![no_std]` Rust / strict C11 runtime action guardrails inside one isolated resource manager.
+
+> **Strict Disambiguation:** **QNX OS 8.0** is the real-time microkernel operating system (`qcc`, Neutrino IPC, Resource Managers). **ONNX** is strictly the offline neural network model format (`.onnx`) compiled ahead of time via `tools/onnx2takt.py` into flat, integer-only `.takt` binaries (< 5 KB). Zero Python runtime or cloud inference runs in the QNX real-time path.
+
+---
+
+### 4 Exact Real-World Physical AI Problems Takt Solves
+
+1. **Mixed-Criticality Starvation & Latency Jitter:** Compiles offline `.onnx` models into integer-only INT8 `.takt` binaries (`reflex_safety.takt`: 4,912 B; `anomaly_triage.takt`: 3,376 B) executing inside an `mlockall()`-pinned static ping-pong arena (128 B / 96 B, **zero `malloc`/`free` in the hot path**), isolated via QNX `SCHED_FIFO` priority inheritance (`PTHREAD_PRIO_INHERIT`), APS / `ThreadCtl(_NTO_TCTL_RUNMASK)` core pinning, Blanco et al. (RTNS 2026) slack certification, and Burns-Davis `HI`/`LO` load shedding.
+2. **Silent Physical-AI Failures & Unconstrained Unsafe Actions:** Runs conservative worst-case action authorization $G_{\text{rob}}(a_t)$ and continuous Euclidean safe-set projection $\tilde{a}_t = \Pi_{\mathcal{A}_t^{\text{safe}}}(a_t)$ (Barak Or, `arXiv:2606.00090`) inside `/dev/takt0`'s OS-isolated safety core. Stale sensor epochs (> 20 ms), out-of-distribution inputs, or deadline overruns atomically engage a Lui Sha (2001) Simplex High-Assurance Controller (HAC) safe baseline.
+3. **Cross-Process Tensor Tampering & Zero-Copy Security Leaks:** Allocates per-client zero-copy tensor buffers via QNX 8.0 capability-scoped `shm_create_handle()`, verifies caller PID/UID directly from the microkernel via `ConnectClientInfo()` / `ConnectClientInfoExt()`, and drops ambient root rights after startup via `procmgr_ability()` (`PROCMGR_AOP_LOCK` + `PROCMGR_AID_EOL`).
+4. **Cascading Crash Failures & Blind Post-Incident Audits:** Isolates inference inside a dedicated user-space QNX resource manager. Mid-inference client crashes (`slay -9`) trigger `io_close_ocb()` shared-memory reclamation with zero missed Priority-60 beats; server crashes deliver authentic QNX `ESRCH` while HAM / `takt_watch` respawns `/dev/takt0` within 50 ms, with every verdict logged monotonically via `slog2f()` and `TraceEvent(_NTO_TRACE_INSERTSUSEREVENT)`.
+
+---
+
+### Who Uses Takt: 3 Hands-On Engineers Across 4 Active QNX 8.0 Verticals
+
+Enterprise OEMs cannot ship an uncertified open-source binary directly into a production vehicle or surgical robot on day one. Instead, Takt serves two real-world adoption paths:
+- **Day-1 Open-Source Adopters (Immediate):** **QNX Everywhere & QNX Launchpad startups** prototyping on Raspberry Pi 5, x86, or QEMU, and **University Robotics & Embedded AI Labs** studying mixed-criticality scheduling and safe-set projection on real QNX 8.0 hardware/emulators.
+- **Mid-Term OEM & Tier-1 R&D Evaluators (3–12 Months):** Engineering teams plugging Takt into the **Functional Safety Island / Inside-Out Robot Safety layer** as a drop-in pre-certification R&D reference architecture to prove AI inference and hard real-time control safely share one QNX 8.0 node before formal ISO 26262 / IEC 62304 certification.
+
+**The 3 Engineers Who Touch Takt Every Day:**
+1. **ML / Perception Engineer:** Uses `tools/onnx2takt.py` and `tools/verify_parity.py` to compile PyTorch/ONNX policies into bit-exact INT8 `.takt` binaries without touching QNX IPC internals.
+2. **Embedded QNX Systems Engineer:** Links against `include/takt_abi.h`, binds `/dev/takt0` over `devctl()` and `shm_create_handle()`, configures `SCHED_FIFO` priorities, and locks UID ACLs via `procmgr_ability()`.
+3. **Safety & Verification Engineer:** Tunes physical torque/steering/epoch bounds in the Operator Console, injects stale frames and `slay -9` faults, and exports raw `slog2` + `TraceEvent` audit records.
+
+| Industry Vertical | QNX 8.0 Ecosystem Context | Target Engineers | Takt Mechanism |
+|---|---|---|---|
+| **Robotics & Humanoids** | QNX OS for Safety 8.0 + NVIDIA IGX Thor, Apex.OS on QNX 8.0, Kawada NEXTAGE | Robotics Systems Architects, Control & Functional Safety Leads | Priority-60 200 Hz reflexes + Burns-Davis `HI`/`LO` shedding + torque safe-set projection |
+| **Automotive & Mobility (SDV / ADAS)** | BMW Neue Klasse, Vector/QNX Alloy Kore, Horizon Journey 6, NVIDIA DRIVE AGX Thor | ADAS Middleware & Domain Consolidation Engineers | `shm_create_handle()` per-PID isolation + `ConnectClientInfoExt()` UID ACLs |
+| **Medical Devices** | 9 of top 10 medical OEMs, Kinova + QNX surgical robotics | Embedded Medical Firmware & Regulatory QA Engineers | Static `mlockall()` arena + Simplex HAC fallback + `slog2` monotonic audit trail |
+| **Industrial Automation & Edge AI** | Factory PLCs, AMRs, air-gapped QNX + edge accelerators | OT/PLC Firmware & Industrial Edge Architects | Offline `.onnx` → `.takt` INT8 + `io_close_ocb` reclaim + `ESRCH` / `takt_watch` respawn |
+
+---
+
+### Evidence of QNX OS 8.0 Use (For Reviewers)
+
+| File | Function(s) | QNX OS 8.0 API / Toolchain |
+|---|---|---|
+| `src/main.c` | `main`, `configure_qnx_isolation`, `drop_ambient_privileges` | `resmgr_attach("/dev/takt0")`, `dispatch_create()`, `mlockall()`, `procmgr_ability()`, `SchedCtl(SCHED_APS_QUERY_PARMS)`, `ThreadCtl(_NTO_TCTL_RUNMASK)`, `PTHREAD_PRIO_INHERIT` |
+| `src/devctl_handlers.c` | `takt_io_devctl`, `takt_io_close_ocb`, `fetch_client_creds_ext` | `io_devctl_t`, `__DIOT`/`__DIOF`/`__DIOTF`, `ConnectClientInfo()`, `ConnectClientInfoExt()`, `ClientInfoExtFree()`, `iofunc_close_ocb_default()` |
+| `src/shm_ipc.c` | `takt_shm_create_for_client`, `takt_shm_reclaim_pid` | `shm_open(SHM_ANON)`, `shm_create_handle(fd, client_pid, ...)`, `mmap()`/`munmap()` |
+| `src/telemetry.c` | `takt_telemetry_init`, `takt_now_cycles`, `takt_audit_log`, `takt_trace_marker` | `ClockCycles()`, `SYSPAGE_ENTRY(qtime)->cycles_per_sec`, `slog2_register()`, `slog2f()`, `TraceEvent(_NTO_TRACE_INSERTSUSEREVENT)` |
+| `src/clients/takt_safety_client.c` | `main` | `sched_setscheduler(SCHED_FIFO, prio=60)`, `ClockCycles()`, `devctl()`, `ESRCH` safe-state & reconnect |
+| `src/clients/takt_cli.c` | `cmd_shm_acl_test`, `cmd_adversarial_50`, `cmd_bench_10k` | `shm_open_handle()`, `devctl()`, cross-UID `EPERM`/`EACCES` proof |
+| `Makefile` & `core_rust/.cargo/config.toml` | `qnx-x86`, `qnx-aarch64` | `qcc -Vgcc_ntox86_64`, `qcc -Vgcc_ntoaarch64le`, `x86_64-pc-nto-qnx800` / `aarch64-unknown-nto-qnx800` |
+
+### Verified Host Results (Zero QNX-vs-Linux Comparisons)
+- **Compiler & Parity (`tools/onnx2takt.py`, `tools/verify_parity.py`):** `reflex_safety.takt` (`4,912 B`, 128 B arena) & `anomaly_triage.takt` (`3,376 B`, 96 B arena); `0` `malloc`/`calloc`/`realloc`/`free` symbols in hot-path objects (`nm -u`); `0` max diff across 4,600 dot-product vectors (Scalar == SSE4.1 == AVX2) and 2,000 full-network vectors; host x86_64 AVX2 `p50 = 784 ns` (`1,075,596.5 infer/s`).
+- **Safety Core & Integrated E2E (`core_rust/`, `host_e2e_test`):** `10/10` Rust `#![no_std]` tests passed; `HOST_E2E_PASS caught=50/50 projected=25 simplex_hac=25 lo_shed=1 active_shm=0 simd=2`.
+- **Live QNX 8.0 QEMU 7-Proof Suite (`scripts/verify.sh`):** Ready to execute on any QNX SDP 8.0 + QSTI/`mkqnximage` QEMU host; see `JUDGING_LEDGER.md` and `docs/evidence/00_preflight.log`.

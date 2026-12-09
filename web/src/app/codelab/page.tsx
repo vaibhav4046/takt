@@ -60,11 +60,17 @@ file build/qnx_x86_64/taktd build/qnx_aarch64le/taktd`,
     duration: "6 min",
     title: "5. Boot QNX 8.0 QEMU & Execute All 7 Live Proofs",
     summary:
-      "Launch QNX 8.0 QSTI in 1024 MB RAM (auto-detects KVM vs. TCG; CPUID SIMD dispatch prevents SIGILL) and run scripts/verify.sh to capture all 7 verbatim guest proofs.",
-    commands: `# Terminal 1:
-QNX_IMG=~/qnx800/qsti/qnx800-x86_64.img ./scripts/run_qemu.sh
+      "Boot QNX 8.0 QEMU using either the official QSTI package (com.qnx.qnx800.quickstart.qemu unpacked via ~/qnx800/images/qemu/unpack_qemu_image.sh) or mkqnximage from the QNX SDP 8.0 Quick Start Guide (default root/root, qnxuser/qnxuser), then run scripts/verify.sh to capture all 7 verbatim guest proofs.",
+    commands: `# Terminal 1 — Option A (Official QSTI, auto-detects KVM vs. TCG & ~/qnx800/images/qemu/):
+./scripts/run_qemu.sh
 
-# Terminal 2:
+# Terminal 1 — Option B (Generate & boot directly via QNX SDP 8.0 mkqnximage):
+source ~/qnx800/qnxsdp-env.sh
+mkdir -p ~/qnx-qemu-work && cd ~/qnx-qemu-work
+mkqnximage --type=qemu --arch=x86_64 --build --run
+# Fetch IP in another terminal: mkqnximage --getip (root/root, qnxuser/qnxuser)
+
+# Terminal 2 — Run all 7 live QNX 8.0 QEMU proofs:
 source ~/qnx800/qnxsdp-env.sh
 ./scripts/verify.sh`,
     verifyHint:
