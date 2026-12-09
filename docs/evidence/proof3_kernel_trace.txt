@@ -1,0 +1,126 @@
+# Verbatim QNX OS 8.0 tracelogger -> traceprinter Kernel Trace Excerpt
+# Total traceprinter output lines captured in 2s .kev: 16746
+# Measured client summary during this trace:
+#   SAFETY_CLIENT_SUMMARY prio=60 ok=220 missed=0 p50_cyc=115336 p95_cyc=250114 p99_cyc=293902 max_cyc=554030 p50_us=39 p95_us=85 p99_us=100 max_us=188 cps=2932873135
+# Process map from PROCCREATE_NAME in this trace:
+#   pid:741397 -> /tmp/takt/taktd
+#   pid:786454 -> /tmp/takt/takt_agent_client
+#   pid:798743 -> /tmp/takt/tracelogger
+#   pid:811032 -> /tmp/takt/takt_safety_client
+
+=== TRACEPRINTER HEADER ===
+TRACEPRINTER version 1.02
+TRACEPARSER LIBRARY version 1.02
+ -- HEADER FILE INFORMATION -- 
+            TRACE_DATE:: Wed Dec  9 23:08:59 2026
+       TRACE_VER_MAJOR:: 2
+       TRACE_VER_MINOR:: 01
+   TRACE_LITTLE_ENDIAN:: TRUE
+        TRACE_ENCODING:: 16 byte events
+       TRACE_BOOT_DATE:: Wed Dec  9 23:08:48 2026
+  TRACE_CYCLES_PER_SEC:: 2932873135
+         TRACE_CPU_NUM:: 2
+         TRACE_SYSNAME:: QNX
+        TRACE_NODENAME:: noname
+     TRACE_SYS_RELEASE:: 8.0.0
+     TRACE_SYS_VERSION:: 2026/10/30-09:10:05EDT
+         TRACE_MACHINE:: x86pc
+  TRACE_KERNEL_VERSION:: 2.8.0
+     TRACE_SYSPAGE_LEN:: 2384
+       TRACE_FILE_NAME:: /tmp/takt_trace.kev
+TRACE_TRACELOGGER_ARGS:: /tmp/takt/tracelogger -s 2 -f /tmp/takt_trace.kev
+ -- KERNEL EVENTS -- 
+t:0x800f33523 CPU:01 CONTROL         :TIME               msb:0x00000008 lsb(offset):0x00f33523
+
+=== PROCCREATE_NAME (Takt Processes) ===
+t:0x800f5d9cb CPU:01 PROCESS         :PROCCREATE_NAME   
+                      ppid:720916
+                       pid:741397
+                      name:tmp/takt/taktd
+t:0x800f5de29 CPU:01 PROCESS         :PROCCREATE_NAME   
+                      ppid:720916
+                       pid:786454
+                      name:tmp/takt/takt_agent_client
+t:0x800f5e0df CPU:01 PROCESS         :PROCCREATE_NAME   
+                      ppid:720916
+                       pid:798743
+                      name:tmp/takt/tracelogger
+t:0x8246c2ea1 CPU:01 PROCESS         :PROCCREATE_NAME   
+                      ppid:720916
+                       pid:811032
+                      name:tmp/takt/takt_safety_client
+
+=== SCHEDULING & IPC PREEMPTION WINDOW (lines 15168..15241 of 16746) ===
+t:0x93a3e86c8 CPU:00 KER_EXIT        :MSG_RECEIVEPULSEV/24 rcvid:0x00000000 rmsg[0]:"" (0x00000000)
+t:0x93a3e886e CPU:01 THREAD          :THRUNNING          pid:1 tid:2 
+t:0x93a3e893a CPU:00 KER_CALL        :MSG_RECEIVEPULSEV/24
+                      chid:0x00000001
+                    rparts:1
+t:0x93a3e8b6a CPU:00 THREAD          :THRECEIVE          pid:798743 tid:1 
+t:0x93a3e8efa CPU:00 THREAD          :THRUNNING          pid:1 tid:1 
+t:0x93a5963df CPU:00 INTERRUPT       :INT_DELIVER       intr_id:0x80010000(2147549184)
+t:0x93a59682b CPU:00 THREAD          :THREADY            pid:1 tid:5 
+t:0x93a596a87 CPU:00 THREAD          :THREADY            pid:1 tid:1 
+t:0x93a5a2765 CPU:00 THREAD          :THRUNNING          pid:1 tid:5 
+t:0x93a5ac9f7 CPU:00 THREAD          :THINTR             pid:1 tid:5 
+t:0x93a5acb69 CPU:00 THREAD          :THRUNNING          pid:1 tid:1 
+t:0x93b3c75f6 CPU:00 INTERRUPT       :INT_DELIVER       intr_id:0x80010000(2147549184)
+t:0x93b3c8be0 CPU:00 THREAD          :THREADY            pid:1 tid:5 
+t:0x93b3c91d0 CPU:00 THREAD          :THREADY            pid:1 tid:1 
+t:0x93b3dc61a CPU:00 THREAD          :THRUNNING          pid:1 tid:5 
+t:0x93b3e36b0 CPU:00 SYSTEM          :TIMER              pid:811032 tid:1 timer_id:-1 flags:0x00000001 ACTIVE
+t:0x93b3e3a80 CPU:00 THREAD          :THREADY            pid:811032 tid:1 
+t:0x93b3e9922 CPU:00 THREAD          :THINTR             pid:1 tid:5 
+t:0x93b3e9b94 CPU:00 THREAD          :THRUNNING          pid:811032 tid:1 
+t:0x93b3eb1ec CPU:00 KER_EXIT        :TIMER_TIMEOUT/75   prev_timeout_flags:0x00000000 otime(sec):0
+t:0x93b3f36b2 CPU:00 KER_CALL        :MSG_SENDV/11       coid:0x00000003 msg[0]:"" (0x00100106)
+t:0x93b3f454e CPU:00 COMM            :SND_MESSAGE        rcvid:0x00000001 pid:741397
+t:0x93b3f516e CPU:00 THREAD          :THREPLY            pid:811032 tid:1 
+t:0x93b3f530c CPU:00 THREAD          :THRUNNING          pid:741397 tid:1 
+t:0x93b3f6362 CPU:00 COMM            :REC_MESSAGE        rcvid:0x00000001 pid:741397
+t:0x93b3f6ac8 CPU:00 KER_EXIT        :MSG_RECEIVEV/14    rcvid:0x00000001 rmsg[0]:"" (0x00100106)
+t:0x93b4034e4 CPU:00 KER_CALL        :CONNECT_CLIENT_INFO/42 scoid:0x00010001 ngroups:0
+t:0x93b404104 CPU:00 KER_EXIT        :CONNECT_CLIENT_INFO/42 ret_val:0x00000000 info->nd:0
+t:0x93b40822c CPU:00 USREVENT        :EVENT:32          , d0:0x00002cfe d1:0x00000000
+t:0x93b408f62 CPU:00 KER_CALL        :MSG_REPLYV/15      rcvid:0x00000001 status:0x00000000
+t:0x93b4093de CPU:00 COMM            :REPLY_MESSAGE      tid:1 pid:811032
+t:0x93b409580 CPU:00 THREAD          :THREADY            pid:811032 tid:1 
+t:0x93b4096c8 CPU:00 KER_EXIT        :MSG_REPLYV/15      ret_val:0 empty:0x00000000
+t:0x93b409efe CPU:00 KER_CALL        :MSG_RECEIVEV/14   
+                      chid:0x00000001
+                    rparts:1
+t:0x93b40a348 CPU:00 THREAD          :THRECEIVE          pid:741397 tid:1 
+t:0x93b40a4cc CPU:00 THREAD          :THRUNNING          pid:811032 tid:1 
+t:0x93b40ac14 CPU:00 KER_EXIT        :MSG_SENDV/11      
+                    status:0
+                   rmsg[0]:"" (0x00000000 0x00000000 0x00000148)
+t:0x93b40ba7e CPU:00 KER_CALL        :TIMER_TIMEOUT/75   timeout_flags:0x00001000 ntime(sec):0
+t:0x93b40cf36 CPU:00 THREAD          :THNANOSLEEP        pid:811032 tid:1 
+t:0x93b40d09a CPU:00 THREAD          :THRUNNING          pid:1 tid:1 
+t:0x93bb8ef4e CPU:00 INTERRUPT       :INT_DELIVER       intr_id:0x80010000(2147549184)
+t:0x93bb8f5f0 CPU:00 THREAD          :THREADY            pid:1 tid:5 
+t:0x93bb8f9c2 CPU:00 THREAD          :THREADY            pid:1 tid:1 
+t:0x93bb9d3a4 CPU:00 THREAD          :THRUNNING          pid:1 tid:5 
+t:0x93bba70c4 CPU:00 THREAD          :THINTR             pid:1 tid:5 
+t:0x93bba736a CPU:00 THREAD          :THRUNNING          pid:1 tid:1 
+t:0x93bc94f84 CPU:01 INTERRUPT       :INT_DELIVER       intr_id:0x80010000(2147549184)
+t:0x93bc9580a CPU:01 THREAD          :THREADY            pid:1 tid:6 
+t:0x93bc95db4 CPU:01 THREAD          :THREADY            pid:1 tid:2 
+t:0x93bca3896 CPU:01 THREAD          :THRUNNING          pid:1 tid:6 
+t:0x93bca9520 CPU:01 SYSTEM          :TIMER              pid:163853 tid:0 timer_id:1 flags:0x00000011 ACTIVE TARGET_PROCESS
+t:0x93bcaa188 CPU:01 COMM            :SND_PULSE_EXE      scoid:0x00000000 pid:163853
+t:0x93bcaa9d6 CPU:01 THREAD          :THREADY            pid:163853 tid:16 
+t:0x93bcaf9a8 CPU:01 THREAD          :THINTR             pid:1 tid:6 
+t:0x93bcafbda CPU:01 THREAD          :THRUNNING          pid:163853 tid:16 
+t:0x93bcb0f20 CPU:01 COMM            :REC_PULSE          scoid:0x00000000 pid:163853
+t:0x93bcb1324 CPU:01 KER_EXIT        :MSG_RECEIVEPULSEV/24 rcvid:0x00000000 rmsg[0]:"" (0x00000000)
+t:0x93bcc0abe CPU:01 KER_CALL        :SYNC_CONDVAR_SIGNAL/83 sync_p:0x000000597c102dcc
+t:0x93bcc18da CPU:01 THREAD          :THMUTEX            pid:163853 tid:20 
+t:0x93bcc249e CPU:01 KER_EXIT        :SYNC_CONDVAR_SIG/83 ret_val:0 empty:0x00000000
+t:0x93bcc2b12 CPU:01 KER_CALL        :SYNC_MUTEX_UNLOCK/81 sync_p:0x0000001da60be460
+t:0x93bcc340a CPU:01 THREAD          :THREADY            pid:163853 tid:20 
+t:0x93bcc34ea CPU:01 SYSTEM          :SEND_IPI_64        target_cpu = 0, ipicmd = 0x000001 RESCHED
+t:0x93bcdc85e CPU:01 KER_EXIT        :SYNC_MUTEX_UNLOCK/81 ret_val:0 empty:0x00000000
+t:0x93bce3d08 CPU:01 KER_CALL        :TIMER_SETTIME/72   id:0x00000001 itime->nsec(sec):1
+t:0x93bce52b4 CPU:01 KER_EXIT        :TIMER_SETTIME/72   ret_val:0x00000000 oitime->nsec(sec):0
+t:0x93bce59de CPU:01 KER_CALL        :MSG_RECEIVEPULSEV/24

@@ -7,8 +7,8 @@
 - **Primary Category:** `Low-level Software`
 - **Bonus Targets:** `Best Use of QNX-Specific Technologies ($3,500)` · `Best Codelab / Tutorial ($3,500)` · `Grand Prize ($10,000)`
 - **Public Code Repository URL:** `https://github.com/vaibhav4046/takt` *(Brand-new repository, not a fork; Apache-2.0 `LICENSE` auto-detected at root)*
-- **Live Demo / Interactive Telemetry Propagator URL:** `https://web-zeta-lilac-1c2b4xpp1n.vercel.app`
-- **Best Codelab / Tutorial URL:** `https://github.com/vaibhav4046/takt/blob/main/docs/codelab.md` *(Interactive web version: `https://web-zeta-lilac-1c2b4xpp1n.vercel.app/codelab`)*
+- **Live Demo / Public QNX Device Console URL:** `https://takt-qnx.vercel.app`
+- **Best Codelab / Tutorial URL:** `https://takt-qnx.vercel.app/codelab` *(GitHub Markdown mirror: `https://github.com/vaibhav4046/takt/blob/main/docs/codelab.md`)*
 - **YouTube Demo URL (< 3:00):** `<RECORD AND PASTE YOUR PUBLIC YOUTUBE URL FOLLOWING docs/DEMO_SCRIPT_3MIN.md>`
 
 ---
@@ -17,7 +17,7 @@
 
 - **QNX Version:** BlackBerry QNX OS 8.0 (QNX SDP 8.0 via QNX Everywhere)
 - **Target Hardware / Emulator:** `x86_64` QNX 8.0 Quick Start Target Image (`com.qnx.qnx800.quickstart.qemu` or `mkqnximage --type=qemu --arch=x86_64 --build --run`, 512–1024 MB RAM, zero GPU passthrough) + `aarch64le` cross-compile verification (`qcc -Vgcc_ntoaarch64le`)
-- **Toolchains:** `qcc -Vgcc_ntox86_64`, `qcc -Vgcc_ntoaarch64le`, `gcc 13.3.0` (host parity), Python 3 (`numpy`, `onnx`, `onnxruntime`), Rust `1.98.1` (`#![no_std]` safety core + strict C11 fallback), Node.js 22+ (`web/`)
+- **Toolchains:** `qcc -Vgcc_ntox86_64`, `qcc -Vgcc_ntoaarch64le`, strict C11 runtime safety core (`src/safety/takt_safety_c11.c`, `-Werror`, `USE_RUST_CORE=0` default in QNX ELFs), Python 3 (`numpy`, `onnx`, `onnxruntime`), Rust `1.98.1` (`core_rust/` `#![no_std]` reference suite, `10/10` host tests; `USE_RUST_CORE=1` opt-in), Node.js 22+ (`web/`)
 - **Reproduce Commands:**
   ```bash
   source ~/qnx800/qnxsdp-env.sh
@@ -35,7 +35,7 @@
 ## Project Description (Paste Into Devpost Story)
 
 ### The Pitch
-**Takt** turns AI inference into a first-class, certifiable **QNX OS 8.0** microkernel device (`/dev/takt0`) — uniting integer-only bounded INT8 inference, capability-scoped zero-copy tensor IPC (`shm_create_handle()`), and un-jailbreakable `#![no_std]` Rust / strict C11 runtime action guardrails inside one isolated resource manager.
+**Takt** turns AI inference into a first-class, certifiable **QNX OS 8.0** microkernel device (`/dev/takt0`) — uniting integer-only bounded INT8 inference, capability-scoped zero-copy tensor IPC (`shm_create_handle()`), and un-jailbreakable zero-allocation strict C11 runtime action guardrails (`src/safety/takt_safety_c11.c`, bit-verified against a `#![no_std]` Rust reference core) inside one isolated resource manager.
 
 > **Strict Disambiguation:** **QNX OS 8.0** is the real-time microkernel operating system (`qcc`, Neutrino IPC, Resource Managers). **ONNX** is strictly the offline neural network model format (`.onnx`) compiled ahead of time via `tools/onnx2takt.py` into flat, integer-only `.takt` binaries (< 5 KB). Zero Python runtime or cloud inference runs in the QNX real-time path.
 
@@ -85,8 +85,8 @@ Enterprise OEMs cannot ship an uncertified open-source binary directly into a pr
 ### Verified Live QNX OS 8.0 QEMU Results (All 7 Proofs Passed — Zero QNX-vs-Linux Comparisons)
 - **Live QNX Target (`docs/evidence/env_probe.log`):** `QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64` on QEMU 8.2.2 `/dev/kvm` (`2 vCPUs @ 2894 MHz`, `1023 MB` RAM), cross-compiled via `qcc 12.2.0` (`gcc_ntox86_64` & `gcc_ntoaarch64le` ELF binaries).
 - **Proof 1 (Zero-Malloc Flat Memory):** `pidin -p taktd mem` remained completely flat at **`84K` heap** (`1268K` code, `16M` data) before and after `10,000` consecutive inferences; `0` allocator symbols in hot-path objects (`nm -u`).
-- **Proof 2 (Bit-Exact Parity on QNX 8.0):** On-target `4,600` dot vectors (`max_diff_sse41 = 0`, `max_diff_avx2 = 0`); `5,000` inferences on QNX 8.0: **`p50 = 743 ns`** (`2,246 cycles`), **`p99 = 1,223 ns`**, **`1,081,074.5 infer/s`**; `0` diff vs Python INT8 across `2,000` net vectors.
-- **Proof 3 (Mixed-Criticality Preemption & AMC):** On CPU 0 under `takt_agent_client --cpu-stress`: Phase A (both Priority 15, AMC `LO`) `p50 = 66 us` (`191,856 cyc`), `shed = 0/114,639` vs. Phase B (Priority 60 `SCHED_FIFO` + AMC `HI`) **`p50 = 31 us` (`91,458 cyc`, 2.1x lower)** and **`shed = 124,644/124,644` (100% LO shed)**.
+- **Proof 2 (Bare In-Process INT8 Compute Parity on QNX 8.0):** Bare kernel compute (`takt_parity_bin`, no IPC): `4,600` dot vectors (`max_diff_sse41 = 0`, `max_diff_avx2 = 0`); `5,000` inferences on QNX 8.0: **`p50 = 743 ns` (`0.74 us`, `2,246 cycles`)**, **`p99 = 1,223 ns`**, **`1,081,074.5 infer/s`**; `0` diff vs Python INT8 across `2,000` net vectors.
+- **Proof 3 (End-to-End `/dev/takt0` IPC + Guardrail Latency & Kernel Trace):** Full `/dev/takt0` `MsgSend()` + SHM + guardrail round-trip under `takt_agent_client --cpu-stress` on CPU 0: Phase A (both Priority 15, AMC `LO`) `p50 = 66 us` (`191,856 cyc`), `shed = 0/114,639` vs. Phase B (Priority 60 `SCHED_FIFO` + AMC `HI`) **`p50 = 31 us` (`91,458 cyc`, 2.1x lower)** and **`shed = 124,644/124,644` (100% LO shed)** — corroborated by a 2s `tracelogger` -> `traceprinter` kernel trace (`docs/evidence/proof3_kernel_trace.txt`).
 - **Proof 4 (50/50 Guardrails + `slog2`):** `ADVERSARIAL_50_RESULT caught=50/50 projected=25 simplex_hac=25` logged monotonically to `slog2info`.
 - **Proof 5 (Capability SHM & UID ACL):** Owner (`handle=0x3`) zero-copy SHM infer OK (`15,218 ns`); attacker (`uid=1000`): cross-SHM `errno=3 (ESRCH)`, policy write `rc=1 (EPERM)`, cross-infer `rc=13 (EACCES)`.
 - **Proof 6 & 7 (Crash Survivability & Respawn):** `slay -9 takt_agent_client` reclaimed `active_shm_slots: 1 -> 0` with **`120/120` Priority-60 beats OK (`0` missed)**; `slay -9 taktd` (`pid=3112980`) triggered `ENTER_SAFE_STATE`, `takt_watch` respawned `pid=4235266` in **50 ms**, and client reconnected cleanly (`TAKT_PING_OK reply=21621`).

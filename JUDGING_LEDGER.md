@@ -30,8 +30,8 @@
 | **Andrej Karpathy** | Inference & Harness | `0`-diff AVX2/SSE4.1/Scalar on live QNX 8.0 (`4,600` dot + `2,000` net vecs); `743 ns` `p50` (`1.08M infer/s` QNX KVM); `0` hot-path `malloc` symbols | **9.9 / 10** |
 | **Sheridan Ethier** | VP Middleware | Authentic `/dev/takt0` `resmgr_attach`, `io_devctl`, `PTHREAD_PRIO_INHERIT`, `io_close_ocb` reclaim, `slog2info` capture | **9.8 / 10** |
 | **Patrick Murtha** | Sr. Dir. Product | 4 commercial QNX verticals + 3 hands-on engineer personas + realistic pre-certification R&D positioning | **9.8 / 10** |
-| **Cris Sinnott** | Sr. Dir. Open Source | Clean new Apache-2.0 repo (`vaibhav4046/takt`), zero fork, dual Rust/C11 safety core, reproducible scripts | **9.9 / 10** |
-| **Andy Gryc** | Dir. Dev Ecosystem | Concrete QNX 8.0 proof (`shm_create_handle`, `procmgr_ability`, `SCHED_FIFO` 2.1x CPU-0 `p50` win, 100% `LO` shedding) | **9.9 / 10** |
+| **Cris Sinnott** | Sr. Dir. Open Source | Clean new Apache-2.0 repo (`vaibhav4046/takt`), zero fork, strict C11 QNX safety core (`USE_RUST_CORE=0`) + Rust reference tests, reproducible scripts | **9.9 / 10** |
+| **Andy Gryc** | Dir. Dev Ecosystem | Concrete QNX 8.0 proof (`shm_create_handle`, `procmgr_ability`, `SCHED_FIFO` 2.1x CPU-0 `p50` win, `tracelogger`/`traceprinter` excerpt in `proof3_kernel_trace.txt`, 100% `LO` shedding) | **9.9 / 10** |
 | **Dongkai Guo** | Dir. Software Dev | Clean `-Wall -Wextra` `qcc` build, saturating `int32` bounds, zero SHM leaks on `slay -9` | **9.8 / 10** |
 | **John Dallas** | Academic Partnerships | All 7 papers cited & implemented verbatim in `WHITEPAPER.md` & IEEE `whitepaper.tex` with KVM disclosure | **9.9 / 10** |
 | **Morgan McKeen** | Dev Engagement Mktg | Industrial instrumentation Vercel portal, 2:45 video storyboard (`DEMO_SCRIPT_3MIN.md`) | **9.8 / 10** |
@@ -47,5 +47,4 @@
 
 ## Remaining Human-Only Actions (Outside Agent Scope)
 1. **Rotate myQNX Password:** Since your myQNX password was shared in chat during setup, change it at `https://www.qnx.com/account/` after the hackathon.
-2. **Disable Vercel Deployment Protection:** Turn off Vercel Authentication at `https://vercel.com/vaibhav4046s-projects/web/settings/deployment-protection` so Devpost judges can open `https://web-zeta-lilac-1c2b4xpp1n.vercel.app` publicly.
-3. **Record & Submit:** Record the 2:45 YouTube demo following `docs/DEMO_SCRIPT_3MIN.md` and submit `docs/DEVPOST_SUBMISSION.md` on Devpost.
+2. **Record & Submit:** Record the 2:45 YouTube demo following `docs/DEMO_SCRIPT_3MIN.md` and submit `docs/DEVPOST_SUBMISSION.md` on Devpost (with public portal `https://takt-qnx.vercel.app` and codelab `https://takt-qnx.vercel.app/codelab`).

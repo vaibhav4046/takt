@@ -1,6 +1,6 @@
 # Takt (`/dev/takt0`) — Deterministic AI Inference & OS-Enforced Action Guardrails for QNX OS 8.0
 
-> **Takt turns AI inference into a first-class, certifiable QNX OS 8.0 microkernel device (`/dev/takt0`) — guaranteeing integer-only bounded INT8 inference, capability-scoped zero-copy tensor IPC (`shm_create_handle()`), and un-jailbreakable `#![no_std]` Rust / strict C11 runtime action guardrails that survive client crashes and CPU starvation.**
+> **Takt turns AI inference into a first-class, certifiable QNX OS 8.0 microkernel device (`/dev/takt0`) — guaranteeing integer-only bounded INT8 inference, capability-scoped zero-copy tensor IPC (`shm_create_handle()`), and un-jailbreakable zero-allocation strict C11 runtime action guardrails (`src/safety/takt_safety_c11.c`, bit-verified against a `#![no_std]` Rust reference core) that survive client crashes and CPU starvation.**
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-06B6D4.svg)](LICENSE)
 [![Target: QNX OS 8.0](https://img.shields.io/badge/Target-QNX%20OS%208.0%20(x86__64%20%7C%20aarch64le)-10B981.svg)](#build--run-on-qnx-os-80)
@@ -62,7 +62,7 @@ Enterprise OEMs do not drop an uncertified open-source binary straight into a pr
   |                                                                      |
   |  [1] AMC & RTNS 2026 Gate  -> Burns-Davis HI/LO shedding             |
   |  [2] Static INT8 Engine    -> AVX2 -> SSE4.1 -> C11 Scalar (0 malloc)|
-  |  [3] Safety Core           -> #![no_std] Rust / C11 G_rob + Pi_safe  |
+  |  [3] Safety Core           -> Strict C11 runtime (src/safety/takt_safety_c11.c, verified vs #![no_std] Rust) |
   |  [4] Simplex HAC Switch    -> Deterministic safe baseline on fault   |
   |  [5] Audit Telemetry       -> ClockCycles(), slog2f(), TraceEvent()  |
   +----------------------------------------------------------------------+
@@ -94,8 +94,8 @@ Captured verbatim via [`scripts/verify.sh`](scripts/verify.sh) into [`docs/evide
 |---|---|---|
 | **Gate 1: Walking Skeleton & QSTI Probe** | `uname -a`: `QNX noname 8.0.0 ... x86pc x86_64`; `qcc 12.2.0` (`gcc_ntox86_64` + `gcc_ntoaarch64le` ELF); `/dev/takt0` attached; `TAKT_PING_OK input=42 reply=21621`; QSTI `aps`/`ham` absent -> `SCHED_FIFO` + `RUNMASK` + `takt_watch` active | [`env_probe.log`](docs/evidence/env_probe.log), [`gate1_skeleton.log`](docs/evidence/gate1_skeleton.log) |
 | **Proof 1: Zero-Malloc Flat Memory** | `pidin -p taktd mem` BEFORE & AFTER `BENCH_10K_OK completed=10000`: **`1268K code, 16M data, 512K stack, 84K heap`** — **0 B heap growth** (`0` allocator symbols via `nm -u`) | [`proof1_build_zeromalloc.log`](docs/evidence/proof1_build_zeromalloc.log) |
-| **Proof 2: Bit-Exact INT8 Parity on QNX 8.0** | On-target QNX 8.0: `4,600` dot vectors (`max_diff_sse41 = 0`, `max_diff_avx2 = 0`); `5,000` inferences: **`p50 = 743 ns`** (`2,246 cycles`), **`p99 = 1,223 ns`**, **`1,081,074.5 infer/s`**; `0` diff vs Python INT8 across `2,000` net vectors | [`proof2_parity.log`](docs/evidence/proof2_parity.log) |
-| **Proof 3: Mixed-Criticality Preemption & AMC (Internal QNX)** | Phase A (Prio-15 vs Prio-15 CPU hog on CPU 0, AMC `LO`): `p50 = 191,856 cyc (66 us)`, `p99 = 713,646 cyc (246 us)`, `shed = 0/114,639`. Phase B (Prio-60 `SCHED_FIFO` on CPU 0 + AMC `HI` shedding): **`p50 = 91,458 cyc (31 us)` (2.1x lower)**, `p99 = 629,324 cyc (217 us)`, **`shed = 124,644/124,644 (100% LO shed)`**, `0` missed beats | [`proof3_preemption_amc.log`](docs/evidence/proof3_preemption_amc.log) |
+| **Proof 2: Bare In-Process INT8 Compute Parity (QNX 8.0)** | Bare in-process INT8 kernel compute (`takt_parity_bin`, no IPC): `4,600` dot vectors (`max_diff_sse41 = 0`, `max_diff_avx2 = 0`); `5,000` inferences: **`p50 = 743 ns` (`0.74 us`, `2,246 cycles`)**, **`p99 = 1,223 ns`**, **`1,081,074.5 infer/s`**; `0` diff vs Python INT8 across `2,000` net vectors | [`proof2_parity.log`](docs/evidence/proof2_parity.log) |
+| **Proof 3: End-to-End `/dev/takt0` IPC + Guardrail & Kernel Trace (Internal QNX)** | Full end-to-end `/dev/takt0` `MsgSend()` IPC + SHM + guardrail round-trip under CPU-0 contention: Phase A (Prio-15 vs Prio-15 hog, AMC `LO`): `p50 = 191,856 cyc (66 us)`, `p99 = 713,646 cyc (246 us)`, `shed = 0/114,639`. Phase B (Prio-60 `SCHED_FIFO` + AMC `HI`): **`p50 = 91,458 cyc (31 us)` (2.1x lower)**, `p99 = 629,324 cyc (217 us)`, **`shed = 124,644/124,644 (100% LO shed)`**, `0` missed beats. Corroborated via 2s `tracelogger` -> `traceprinter` kernel trace (`procnto-smp-instr`, 16,746 lines) | [`proof3_preemption_amc.log`](docs/evidence/proof3_preemption_amc.log), [`proof3_kernel_trace.txt`](docs/evidence/proof3_kernel_trace.txt) |
 | **Proof 4: Guardrails & Safe-Set Projection** | `ADVERSARIAL_50_RESULT caught=50/50 projected=25 simplex_hac=25` + live `slog2info` `taktd` audit trail (`lat_ns` 845–3,479 ns) | [`proof4_guardrails_50.log`](docs/evidence/proof4_guardrails_50.log) |
 | **Proof 5: Capability SHM & UID ACL Isolation** | Owner (`pid=3874839`, `handle=0x3`) zero-copy SHM infer OK (`15,218 ns`); attacker (`uid=1000`): cross-SHM `errno=3 (ESRCH)`, policy write `rc=1 (EPERM)`, cross-infer `rc=13 (EACCES)` | [`proof5_shm_acl_isolation.log`](docs/evidence/proof5_shm_acl_isolation.log) |
 | **Proof 6: Mid-Flight Client `slay -9`** | `active_shm_slots: 1` before `slay -9 takt_agent_client` -> **`active_shm_slots: 0`** reclaimed via `io_close_ocb`; Priority-60 client: **`ok=120 missed=0`** (`p50 = 46 us`) | [`proof6_client_slay.log`](docs/evidence/proof6_client_slay.log) |
@@ -107,7 +107,7 @@ Captured verbatim via [`scripts/verify.sh`](scripts/verify.sh) into [`docs/evide
 
 * **QNX Version:** QNX OS 8.0 (QNX SDP 8.0 via QNX Everywhere)
 * **Targets:** `x86_64` (QNX 8.0 QSTI QEMU, 512–1024 MB RAM, zero GPU) + `aarch64le` cross-compile check (Raspberry Pi 5 / automotive SoCs)
-* **Toolchains:** `qcc -Vgcc_ntox86_64`, `qcc -Vgcc_ntoaarch64le`, Python 3 (`numpy`, `onnx`, `onnxruntime`), optional Rust `x86_64-pc-nto-qnx800`, Node.js 22+ for `web/`
+* **Toolchains:** `qcc -Vgcc_ntox86_64`, `qcc -Vgcc_ntoaarch64le`, strict C11 runtime safety core (`src/safety/takt_safety_c11.c`, `USE_RUST_CORE=0`), Python 3 (`numpy`, `onnx`, `onnxruntime`), Rust host reference core (`core_rust/`, `10/10` host tests; `USE_RUST_CORE=1` opt-in), Node.js 22+ (`web/`)
 
 ```bash
 # 1. Source QNX SDP 8.0 environment
@@ -137,9 +137,8 @@ cd web && npm install && npm run dev
 
 * **Master Spec:** [`docs/SPEC.md`](docs/SPEC.md)
 * **Technical Whitepaper (7 Grounded Papers):** [`docs/WHITEPAPER.md`](docs/WHITEPAPER.md) · [`docs/whitepaper.tex`](docs/whitepaper.tex)
-* **Official-Format 25-Minute QNX Codelab:** [`docs/codelab.md`](docs/codelab.md)
-* **2:45 YouTube Demo Storyboard:** [`docs/DEMO_SCRIPT_3MIN.md`](docs/DEMO_SCRIPT_3MIN.md)
-* **Vercel Telemetry Propagator & Guardrail Console:** [`web/`](web/)
+* **Public Live Console & Telemetry Portal:** [https://takt-qnx.vercel.app](https://takt-qnx.vercel.app) ([`web/`](web/))
+* **Official-Format 25-Minute QNX Codelab:** [https://takt-qnx.vercel.app/codelab](https://takt-qnx.vercel.app/codelab) (Markdown mirror: [`docs/codelab.md`](docs/codelab.md))
 * **Independent 9-Judge + Karpathy Audit Ledger:** [`JUDGING_LEDGER.md`](JUDGING_LEDGER.md)
 
 ## License

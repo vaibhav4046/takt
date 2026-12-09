@@ -92,7 +92,7 @@ export default function PaperPage() {
                 G_rob(a_t) = I[q_t(a_t) &lt;= 0], a~ = Pi(a_t)
               </div>
               <p className="mt-2 text-xs text-[#86868b]">
-                Evaluates worst-case margins inside #![no_std] libtakt_core.a and triggers Simplex fallback on hard faults.
+                Evaluates worst-case margins inside strict C11 runtime (takt_safety_c11.c, verified bit-exact against #![no_std] core_rust/) and triggers Simplex fallback on hard faults.
               </p>
             </div>
           </div>
@@ -120,7 +120,7 @@ export default function PaperPage() {
               <tbody className="divide-y divide-[#2c2c2e]/60 text-[#f5f5f7]">
                 {models.map((m) => (
                   <tr key={m.model}>
-                    <td className="py-3 pr-4 font-semibold">{m.model}</td>
+                    <td className="py-3 pr-4 font-semibold">{m.model} (bare compute)</td>
                     <td className="py-3 pr-4">
                       {m.taktBytes.toLocaleString()} B ({m.arenaBytes} B arena)
                     </td>
@@ -132,8 +132,8 @@ export default function PaperPage() {
                   </tr>
                 ))}
                 <tr>
-                  <td className="py-3 pr-4 font-semibold">CPU-0 Contention (LO)</td>
-                  <td className="py-3 pr-4">-</td>
+                  <td className="py-3 pr-4 font-semibold">/dev/takt0 IPC (LO Contention)</td>
+                  <td className="py-3 pr-4">Full MsgSend + Guard</td>
                   <td className="py-3 pr-4">
                     {qnxTargetMetrics.preemptionInternalComparison.phaseALoContention.p50Us} us
                   </td>
@@ -145,8 +145,8 @@ export default function PaperPage() {
                   </td>
                 </tr>
                 <tr>
-                  <td className="py-3 pr-4 font-semibold">CPU-0 Isolated (HI)</td>
-                  <td className="py-3 pr-4">-</td>
+                  <td className="py-3 pr-4 font-semibold">/dev/takt0 IPC (HI Isolated + tracelogger)</td>
+                  <td className="py-3 pr-4">Full MsgSend + Guard</td>
                   <td className="py-3 pr-4 text-[#00d959]">
                     {qnxTargetMetrics.preemptionInternalComparison.phaseBHiIsolated.p50Us} us
                   </td>
@@ -155,7 +155,7 @@ export default function PaperPage() {
                   </td>
                   <td className="py-3 text-[#2997ff]">
                     {qnxTargetMetrics.preemptionInternalComparison.phaseBHiIsolated.agentShed.toLocaleString()} /{" "}
-                    {qnxTargetMetrics.preemptionInternalComparison.phaseBHiIsolated.agentSent.toLocaleString()} LO shed
+                    {qnxTargetMetrics.preemptionInternalComparison.phaseBHiIsolated.agentSent.toLocaleString()} LO shed (proof3_kernel_trace.txt)
                   </td>
                 </tr>
               </tbody>

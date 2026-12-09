@@ -27,7 +27,7 @@ const STACK_LAYERS: StackLayerInfo[] = [
     title: "QNX 8.0 Service",
     subtitle: "Real-time priority and strict OS permissions",
     apis: "resmgr_attach(/dev/takt0) · SCHED_FIFO · procmgr_ability()",
-    verifiedFact: `Median latency under CPU contention drops from 66 us to ${VERIFIED_HOST_EVIDENCE.qnxTargetMetrics.preemptionInternalComparison.phaseBHiIsolated.p50Us} us`,
+    verifiedFact: `Median latency under CPU-0 contention drops 2.1x (66 us -> ${VERIFIED_HOST_EVIDENCE.qnxTargetMetrics.preemptionInternalComparison.phaseBHiIsolated.p50Us} us end-to-end /dev/takt0 IPC)`,
   },
   {
     id: "int8-engine",
@@ -35,14 +35,14 @@ const STACK_LAYERS: StackLayerInfo[] = [
     title: "INT8 Engine",
     subtitle: "Fixed-memory integer math with zero pauses",
     apis: "takt_simd_x86_64.S · mlockall()",
-    verifiedFact: `743 ns median · 0 difference across ${VERIFIED_HOST_EVIDENCE.dotParityCases.toLocaleString()} tests · 0 heap malloc`,
+    verifiedFact: `Bare INT8 kernel compute: 743 ns (0.74 us) median · 0 diff across ${VERIFIED_HOST_EVIDENCE.dotParityCases.toLocaleString()} tests · 0 heap malloc`,
   },
   {
     id: "safety-guard",
     index: 0,
     title: "Safety Guard",
     subtitle: "Clamps unsafe commands and switches to safe fallback",
-    apis: "libtakt_core.a · Safe-Set Projection · Simplex HAC",
+    apis: "takt_safety_c11.c (C11 -Werror) · core_rust/ reference",
     verifiedFact: `${VERIFIED_HOST_EVIDENCE.adversarialCaught} / ${VERIFIED_HOST_EVIDENCE.adversarialTotal} unsafe or delayed payloads caught`,
   },
 ];

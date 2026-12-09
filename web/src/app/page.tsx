@@ -21,9 +21,9 @@ const HIGHLIGHT_SLIDES: HighlightSlide[] = [
     id: "silicon",
     image: "/images/highlight-silicon.jpg",
     alt: "Macro studio photograph of a dark matte silicon processor die on black ceramic substrate",
-    leadBold: "743 nanoseconds.",
+    leadBold: "743 nanoseconds in-process compute.",
     leadBody:
-      "Models run directly in integer math on QNX 8.0 — no Python, no cloud, no hidden pauses.",
+      "Bare model execution takes 0.74 us directly in integer math on QNX 8.0, with 31 us full /dev/takt0 IPC and safety checks under load.",
   },
   {
     id: "robotics",
@@ -70,7 +70,7 @@ const TEAM_CARDS = [
       "Connect C, C++, or Rust control processes over /dev/takt0 with priority inheritance and private shared memory.",
     command: "qcc -Vgcc_ntox86_64 -O2 -std=c11 ... -ltakt_core -lslog2",
     detail:
-      "Uses resmgr_attach(), shm_create_handle(), ConnectClientInfoExt(), procmgr_ability(), and mlockall().",
+      "Uses strict C11 safety core (takt_safety_c11.c, USE_RUST_CORE=0) compiled cleanly with qcc for x86_64 and aarch64le, plus resmgr_attach(), shm_create_handle(), and mlockall().",
   },
   {
     id: "safety",
@@ -197,7 +197,7 @@ export default function HomePage() {
       ? [
           {
             figure: `${qnxTargetMetrics.preemptionInternalComparison.phaseBHiIsolated.p50Us} µs`,
-            caption: `Median reflex response under CPU load, down from ${qnxTargetMetrics.preemptionInternalComparison.phaseALoContention.p50Us} µs.`,
+            caption: `Full end-to-end /dev/takt0 IPC + safety latency under CPU load, down from ${qnxTargetMetrics.preemptionInternalComparison.phaseALoContention.p50Us} µs.`,
           },
           {
             figure: "100%",
@@ -209,11 +209,11 @@ export default function HomePage() {
           },
           {
             figure: `${reflexModel.p50Ns} ns`,
-            caption: "Median time to run the robotics safety model on QNX 8.0.",
+            caption: "Bare in-process INT8 kernel compute (0.74 µs, no IPC) for the robotics safety model.",
           },
           {
             figure: `${anomalyModel.p50Ns} ns`,
-            caption: "Median time to run the multi-channel medical anomaly model.",
+            caption: "Bare in-process INT8 kernel compute (0.56 µs, no IPC) for medical waveform triage.",
           },
           {
             figure: "0",
@@ -266,7 +266,7 @@ export default function HomePage() {
           },
           {
             figure: `${VERIFIED_HOST_EVIDENCE.rustTestsPassed} / ${VERIFIED_HOST_EVIDENCE.rustTestsPassed}`,
-            caption: "Core safety unit checks passing on x86_64 and ARM64 cross-builds.",
+            caption: "Host unit tests passing in the #![no_std] Rust reference core (bit-identical to C11 QNX runtime).",
           },
           {
             figure: "QNX 8.0",
@@ -423,7 +423,7 @@ export default function HomePage() {
           </div>
 
           <div className="mx-auto mt-20 max-w-[840px] text-center">
-            <p className="perf-light-text type-feature-display">743 nanoseconds. Zero pauses.</p>
+            <p className="perf-light-text type-feature-display">0.74 µs bare compute. 31 µs full IPC.</p>
             <p className="type-lead mt-5 text-[#86868b]">
               A <span className="text-white">4.9 KB</span> model.{" "}
               <span className="text-white">128 bytes</span> of working memory. Exact match across{" "}
@@ -630,7 +630,8 @@ export default function HomePage() {
                 <li>tools/onnx2takt.py</li>
                 <li>tools/takt_bridge.py</li>
                 <li>src/inference_engine.c</li>
-                <li>core_rust/src/lib.rs</li>
+                <li>src/safety/takt_safety_c11.c</li>
+                <li>core_rust/src/lib.rs (ref)</li>
               </ul>
             </div>
           </div>

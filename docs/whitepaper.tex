@@ -17,7 +17,7 @@
 \maketitle
 
 \begin{abstract}
-Deploying neural policies alongside hard real-time (HRT) control loops on consolidated Physical AI hardware exposes four runtime hazards: mixed-criticality CPU starvation and heap jitter, silent physical-AI action failures, cross-process tensor tampering, and cascading crash failures. We present \textbf{Takt} (\texttt{/dev/takt0}), a microkernel-native QNX OS 8.0 resource manager that compiles offline ONNX graphs into flat, integer-arithmetic-only INT8 binaries (\texttt{.takt}) executed inside a static, \texttt{mlockall()}-pinned tensor arena with zero dynamic heap allocations. Every proposed action passes through an OS-isolated \texttt{\#![no\_std]} Rust (with strict C11 fallback) safety core enforcing conservative runtime authorization $G_{\text{rob}}(a_t)$, continuous safe-set projection $\tilde{a}_t = \Pi_{\mathcal{A}_t^{\text{safe}}}(a_t)$, Adaptive Mixed-Criticality (AMC) HI/LO load shedding, and a Simplex High-Assurance Controller (HAC) fallback, backed by capability-scoped \texttt{shm\_create\_handle()} zero-copy IPC, \texttt{ConnectClientInfoExt()} ACL enforcement, and \texttt{procmgr\_ability()} least-privilege confinement.
+Deploying neural policies alongside hard real-time (HRT) control loops on consolidated Physical AI hardware exposes four runtime hazards: mixed-criticality CPU starvation and heap jitter, silent physical-AI action failures, cross-process tensor tampering, and cascading crash failures. We present \textbf{Takt} (\texttt{/dev/takt0}), a microkernel-native QNX OS 8.0 resource manager that compiles offline ONNX graphs into flat, integer-arithmetic-only INT8 binaries (\texttt{.takt}) executed inside a static, \texttt{mlockall()}-pinned tensor arena with zero dynamic heap allocations. Every proposed action passes through an OS-isolated zero-allocation strict C11 runtime safety core (\texttt{takt\_safety\_c11.c}, \texttt{-Werror}, cross-verified bit-for-bit against a \texttt{\#![no\_std]} Rust reference suite) enforcing conservative runtime authorization $G_{\text{rob}}(a_t)$, continuous safe-set projection $\tilde{a}_t = \Pi_{\mathcal{A}_t^{\text{safe}}}(a_t)$, Adaptive Mixed-Criticality (AMC) HI/LO load shedding, and a Simplex High-Assurance Controller (HAC) fallback, backed by capability-scoped \texttt{shm\_create\_handle()} zero-copy IPC, \texttt{ConnectClientInfoExt()} ACL enforcement, and \texttt{procmgr\_ability()} least-privilege confinement.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -76,8 +76,8 @@ Hot-path \texttt{malloc}/\texttt{free} symbols & 0 & 0 \\
 On-QNX dot parity (4,600 vecs, AVX2) & 0 max diff & 0 max diff \\
 Full-net INT8 parity (1,000 vecs) & 0 max diff & 0 max diff \\
 MAE vs.\ FP32 ONNX Runtime & 0.006021 & 0.011760 \\
-On-QNX 8.0 KVM latency ($p_{50}$ / $p_{99}$) & 743 ns / 1,223 ns & 558 ns / 1,040 ns (host) \\
-CPU-0 Contention ($p_{50}$ Prio-15 $\to$ Prio-60) & 66 $\mu$s $\to$ 31 $\mu$s (2.1$\times$) & 124,644/124,644 LO shed \\
+Bare INT8 compute $p_{50}$ / $p_{99}$ (no IPC) & 743 ns / 1,223 ns & 558 ns / 1,040 ns (host) \\
+End-to-end \texttt{/dev/takt0} IPC ($p_{50}$ P15 $\to$ P60) & 66 $\mu$s $\to$ 31 $\mu$s (2.1$\times$) & 124,644/124,644 LO shed \\
 Adversarial fault suite (QNX \texttt{slog2}) & 50/50 caught & -- \\
 Client \texttt{slay -9} / Server respawn & 0 missed / 50 ms & -- \\
 \bottomrule
