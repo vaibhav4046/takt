@@ -1,17 +1,12 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { useTaktActions } from "@/components/TaktActionContext";
 import { useTaktDuplexVoice } from "@/hooks/useTaktDuplexVoice";
 
-const QUICK_VOICE_COMMANDS = [
-  "Set max torque to 95 Nm and inject 185 Nm overrun",
-  "Open console",
-  "Run parity audit",
-  "Download takt_policy.h",
-];
-
 export function GlobalVoiceBar() {
+  const pathname = usePathname();
   const { executeAction } = useTaktActions();
   const {
     voiceState,
@@ -25,10 +20,11 @@ export function GlobalVoiceBar() {
     submitTypedCommand,
   } = useTaktDuplexVoice(executeAction);
 
+  const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
   const isActive = voiceState !== "IDLE" && voiceState !== "ERROR";
 
-  const stateBadgeColor =
+  const stateColor =
     voiceState === "LISTENING"
       ? "#10B981"
       : voiceState === "SPEAKING"
@@ -39,78 +35,88 @@ export function GlobalVoiceBar() {
       ? "#EF4444"
       : "#64748B";
 
+  const quickCommands =
+    pathname === "/console"
+      ? ["Set max torque to 95 Nm", "Download takt_policy.h"]
+      : ["Open console", "Set max torque to 95 Nm"];
+
+  const showPanel = open || isActive;
+
   return (
     <aside
-      aria-label="Takt Non-Real-Time Operator Voice Control Plane"
-      className="fixed bottom-3 left-0 right-0 z-40 px-3 sm:px-6 pointer-events-none"
+      aria-label="Takt Non-Real-Time Operator Voice Control"
+      className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2"
     >
-      <div className="pointer-events-auto mx-auto max-w-[1160px] rounded-[10px] border border-[#222833] bg-[#090B0E]/95 p-3 shadow-2xl backdrop-blur-md">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          {/* Status Plane Label */}
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="rounded border border-[#222833] bg-[#11151B] px-2 py-0.5 font-mono text-[10px] tracking-wider text-[#94A3B8]">
-              OPERATOR VOICE PLANE (NON-RT) -&gt; QNX 8.0 /dev/takt0
+      {showPanel && (
+        <div className="w-[min(360px,calc(100vw-32px))] rounded-[10px] border border-[#222833] bg-[#090B0E]/95 p-3.5 shadow-2xl backdrop-blur-md">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono text-[10px] tracking-wider text-[#94A3B8]">
+              NON-RT VOICE PLANE
             </span>
-            <span
-              className="inline-flex items-center gap-1.5 rounded border px-2 py-0.5 font-mono text-[10px] font-semibold"
-              style={{
-                color: stateBadgeColor,
-                borderColor: `${stateBadgeColor}55`,
-                backgroundColor: `${stateBadgeColor}14`,
-              }}
-            >
+            <div className="flex items-center gap-2">
               <span
-                className="h-1.5 w-1.5 rounded-full"
-                style={{ backgroundColor: stateBadgeColor }}
-                aria-hidden="true"
-              />
-              {voiceState}
-            </span>
-            {lastExecuted && (
-              <span className="hidden font-mono text-[11px] text-[#10B981] lg:inline">
-                Action: {lastExecuted}
+                className="inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-[10px] font-semibold"
+                style={{
+                  color: stateColor,
+                  borderColor: `${stateColor}55`,
+                  backgroundColor: `${stateColor}14`,
+                }}
+              >
+                {voiceState}
               </span>
+              {!isActive && (
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  aria-label="Collapse voice panel"
+                  className="rounded px-1.5 py-0.5 font-mono text-xs text-[#94A3B8] hover:text-[#E8EDF5]"
+                >
+                  ×
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="mt-2 truncate font-mono text-[11px] text-[#94A3B8]">
+            {partialTranscript ? (
+              <span className="text-[#E8EDF5]">&ldquo;{partialTranscript}&rdquo;</span>
+            ) : (
+              statusNote
             )}
           </div>
 
-          {/* Controls */}
-          <div className="flex flex-wrap items-center gap-2">
+          {lastExecuted && (
+            <div className="mt-1 truncate font-mono text-[10px] text-[#10B981]">
+              {lastExecuted}
+            </div>
+          )}
+
+          <div className="mt-2.5 flex flex-wrap gap-2">
             {isActive ? (
               <>
                 <button
                   type="button"
                   onClick={toggleMute}
-                  className="rounded border border-[#222833] bg-[#11151B] px-3 py-1.5 font-mono text-xs text-[#E8EDF5] hover:border-[#06B6D4]"
+                  className="rounded border border-[#222833] bg-[#11151B] px-2.5 py-1 font-mono text-[11px] text-[#E8EDF5] hover:border-[#06B6D4]"
                 >
-                  {muted ? "Unmute Mic" : "Mute Mic"}
+                  {muted ? "Unmute" : "Mute"}
                 </button>
                 <button
                   type="button"
                   onClick={stopSession}
-                  className="rounded border border-[#EF4444]/60 bg-[#EF4444]/15 px-3 py-1.5 font-mono text-xs font-medium text-[#EF4444] hover:bg-[#EF4444]/25"
+                  className="rounded border border-[#EF4444]/60 bg-[#EF4444]/15 px-2.5 py-1 font-mono text-[11px] text-[#EF4444] hover:bg-[#EF4444]/25"
                 >
-                  End Duplex Voice
+                  Stop
                 </button>
               </>
             ) : (
               <button
                 type="button"
                 onClick={startSession}
-                className="rounded border border-[#06B6D4]/70 bg-[#06B6D4]/20 px-3.5 py-1.5 font-mono text-xs font-semibold text-[#E8EDF5] hover:bg-[#06B6D4]/30"
+                className="w-full rounded border border-[#06B6D4]/70 bg-[#06B6D4]/20 px-3 py-1.5 font-mono text-xs font-semibold text-[#E8EDF5] hover:bg-[#06B6D4]/30"
               >
-                Start AssemblyAI v3 Voice
+                Start AssemblyAI v3 Mic
               </button>
-            )}
-          </div>
-        </div>
-
-        {/* Live Transcript / Typed Fallback */}
-        <div className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:items-center">
-          <div className="min-w-0 flex-1 truncate font-mono text-[11px] text-[#94A3B8]">
-            {partialTranscript ? (
-              <span className="text-[#E8EDF5]">&ldquo;{partialTranscript}&rdquo;</span>
-            ) : (
-              statusNote
             )}
           </div>
 
@@ -121,39 +127,53 @@ export function GlobalVoiceBar() {
               submitTypedCommand(typed.trim());
               setTyped("");
             }}
-            className="flex shrink-0 items-center gap-2"
+            className="mt-2.5 flex items-center gap-2"
           >
             <input
               type="text"
               value={typed}
               onChange={(e) => setTyped(e.target.value)}
-              placeholder="Voice or text command (e.g. Open console)..."
-              aria-label="Execute voice or text operator command"
-              className="w-48 rounded border border-[#222833] bg-[#11151B] px-2.5 py-1 font-mono text-[11px] text-[#E8EDF5] placeholder-[#64748B] sm:w-64"
+              placeholder="Command..."
+              aria-label="Run voice or text command"
+              className="min-w-0 flex-1 rounded border border-[#222833] bg-[#11151B] px-2.5 py-1 font-mono text-xs text-[#E8EDF5] placeholder-[#64748B]"
             />
             <button
               type="submit"
-              className="rounded border border-[#222833] bg-[#11151B] px-2.5 py-1 font-mono text-[11px] text-[#06B6D4] hover:border-[#06B6D4]"
+              className="shrink-0 rounded border border-[#222833] bg-[#11151B] px-2.5 py-1 font-mono text-xs text-[#06B6D4] hover:border-[#06B6D4]"
             >
               Run
             </button>
           </form>
-        </div>
 
-        {/* Quick Clickable Spoken Examples */}
-        <div className="mt-2 hidden flex-wrap gap-1.5 md:flex">
-          {QUICK_VOICE_COMMANDS.map((cmd) => (
-            <button
-              key={cmd}
-              type="button"
-              onClick={() => submitTypedCommand(cmd)}
-              className="rounded border border-[#222833] bg-[#11151B] px-2 py-0.5 font-mono text-[10px] text-[#94A3B8] hover:border-[#06B6D4] hover:text-[#E8EDF5]"
-            >
-              {cmd}
-            </button>
-          ))}
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {quickCommands.map((cmd) => (
+              <button
+                key={cmd}
+                type="button"
+                onClick={() => submitTypedCommand(cmd)}
+                className="rounded border border-[#222833] bg-[#11151B] px-2 py-0.5 font-mono text-[10px] text-[#94A3B8] hover:border-[#06B6D4] hover:text-[#E8EDF5]"
+              >
+                {cmd}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
+
+      {/* Compact Floating Toggle Pill */}
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={showPanel}
+        className="inline-flex items-center gap-2 rounded-full border border-[#222833] bg-[#11151B]/95 px-3.5 py-2 font-mono text-xs text-[#E8EDF5] shadow-lg backdrop-blur-md transition-colors hover:border-[#06B6D4]"
+      >
+        <span
+          className="h-2 w-2 rounded-full"
+          style={{ backgroundColor: stateColor }}
+          aria-hidden="true"
+        />
+        <span>Voice</span>
+      </button>
     </aside>
   );
 }

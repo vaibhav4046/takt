@@ -111,7 +111,8 @@ export function useTaktDuplexVoice(
           activeSourceRef.current = src;
           src.onended = () => {
             if (activeSourceRef.current === src) activeSourceRef.current = null;
-            setVoiceState((cur) => (cur === "SPEAKING" ? "LISTENING" : cur));
+            const liveWs = wsRef.current?.readyState === WebSocket.OPEN;
+            setVoiceState((cur) => (cur === "SPEAKING" ? (liveWs ? "LISTENING" : "IDLE") : cur));
           };
           src.start();
           return;
@@ -124,11 +125,18 @@ export function useTaktDuplexVoice(
       if (typeof window !== "undefined" && "speechSynthesis" in window && !ctrl.signal.aborted) {
         const utt = new SpeechSynthesisUtterance(text);
         utt.rate = 1.04;
-        utt.onend = () => setVoiceState((cur) => (cur === "SPEAKING" ? "LISTENING" : cur));
-        utt.onerror = () => setVoiceState((cur) => (cur === "SPEAKING" ? "LISTENING" : cur));
+        utt.onend = () => {
+          const liveWs = wsRef.current?.readyState === WebSocket.OPEN;
+          setVoiceState((cur) => (cur === "SPEAKING" ? (liveWs ? "LISTENING" : "IDLE") : cur));
+        };
+        utt.onerror = () => {
+          const liveWs = wsRef.current?.readyState === WebSocket.OPEN;
+          setVoiceState((cur) => (cur === "SPEAKING" ? (liveWs ? "LISTENING" : "IDLE") : cur));
+        };
         window.speechSynthesis.speak(utt);
       } else {
-        setVoiceState((cur) => (cur === "SPEAKING" ? "LISTENING" : cur));
+        const liveWs = wsRef.current?.readyState === WebSocket.OPEN;
+        setVoiceState((cur) => (cur === "SPEAKING" ? (liveWs ? "LISTENING" : "IDLE") : cur));
       }
     },
     [stopSpeechOutput]
