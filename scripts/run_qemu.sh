@@ -8,7 +8,7 @@
 
 set -euo pipefail
 
-QNX_IMG="${QNX_IMG:-$HOME/qnx800/qsti/qnx800-x86_64.img}"
+QNX_IMG="${QNX_IMG:-}"
 QEMU_MEM="${QEMU_MEM:-1024M}"
 QEMU_CPUS="${QEMU_CPUS:-2}"
 SSH_PORT="${SSH_PORT:-2222}"
@@ -18,9 +18,30 @@ if ! command -v qemu-system-x86_64 >/dev/null 2>&1; then
     exit 1
 fi
 
-if [[ ! -f "$QNX_IMG" ]]; then
-    echo "ERROR: QNX 8.0 QSTI image not found at: $QNX_IMG"
-    echo "Set QNX_IMG=/path/to/your/qnx800-qsti-x86_64.img and retry."
+# Auto-discover official QNX SDP 8.0 Quick Start image (~/qnx800/images/qemu/) or mkqnximage output
+if [[ -z "$QNX_IMG" ]]; then
+    for cand in \
+        "$HOME/qnx800/images/qemu/qemu/qnx800-x86_64.img" \
+        "$HOME/qnx800/images/qemu/qnx800-x86_64.img" \
+        "$HOME/qnx800/qsti/qnx800-x86_64.img" \
+        "$HOME/qnx-qemu-work/output/disk-qemu.vmdk"; do
+        if [[ -f "$cand" ]]; then
+            QNX_IMG="$cand"
+            break
+        fi
+    done
+fi
+
+if [[ -z "$QNX_IMG" || ! -f "$QNX_IMG" ]]; then
+    if command -v mkqnximage >/dev/null 2>&1; then
+        echo "[run_qemu] No pre-unpacked QSTI image found; building & booting via official QNX SDP 8.0 mkqnximage..."
+        mkdir -p "$HOME/qnx-qemu-work"
+        cd "$HOME/qnx-qemu-work"
+        exec mkqnximage --type=qemu --arch=x86_64 --build --run
+    fi
+    echo "ERROR: QNX 8.0 QEMU image not found."
+    echo "Option A (Official QSTI): Install com.qnx.qnx800.quickstart.qemu, run ~/qnx800/images/qemu/unpack_qemu_image.sh"
+    echo "Option B (Official mkqnximage): source ~/qnx800/qnxsdp-env.sh && mkqnximage --type=qemu --arch=x86_64 --build --run"
     exit 1
 fi
 

@@ -50,4 +50,9 @@ echo "[qnx-install] Installing QNX SDP 8.0 (com.qnx.qnx800) into $SDP_DEST..."
 "$CLT" -myqnx.user "$QNX_USER" -myqnx.password "$QNX_PASSWORD" \
     -installBaseline com.qnx.qnx800 -destination "$SDP_DEST" -cleanInstall
 
+echo "[qnx-install] Installing QNX 8.0 Quick Start Target Image for QEMU (com.qnx.qnx800.quickstart.qemu)..."
+"$CLT" -myqnx.user "$QNX_USER" -myqnx.password "$QNX_PASSWORD" \
+    -installPackage com.qnx.qnx800.quickstart.qemu -destination "$SDP_DEST" || \
+    echo "[qnx-install] Note: QSTI optional; you can also generate a QEMU VM with: mkqnximage --type=qemu --arch=x86_64 --build --run"
+
 echo "[qnx-install] Installed. Run: source $SDP_DEST/qnxsdp-env.sh && qcc -V"

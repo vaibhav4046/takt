@@ -128,13 +128,21 @@ file build/qnx_x86_64/taktd build/qnx_aarch64le/taktd
 ## 6. Boot QNX OS 8.0 QEMU & Execute All 7 Live Proofs
 Duration: 0:06:00
 
-In Terminal 1, boot your QNX 8.0 QSTI image (512–1024 MB RAM, zero GPU required; automatically detects KVM vs. TCG and uses CPUID SIMD dispatch to prevent `SIGILL`):
+In Terminal 1, boot your QNX 8.0 QEMU target using either the official **QNX 8.0 Quick Start Target Image** (`com.qnx.qnx800.quickstart.qemu` unpacked via `~/qnx800/images/qemu/unpack_qemu_image.sh`) or the built-in **`mkqnximage`** utility from the [QNX SDP 8.0 Quick Start Guide](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.quickstart/topic/about.html):
 
 ```bash
-QNX_IMG=~/qnx800/qsti/qnx800-x86_64.img ./scripts/run_qemu.sh
+# Option A: Official QSTI image (auto-detects KVM vs. TCG, 1024 MB RAM, SSH on localhost:2222):
+./scripts/run_qemu.sh
+
+# Option B: Generate & boot directly with QNX SDP 8.0 mkqnximage:
+source ~/qnx800/qnxsdp-env.sh
+mkdir -p ~/qnx-qemu-work && cd ~/qnx-qemu-work
+mkqnximage --type=qemu --arch=x86_64 --build --run
+# In another terminal, retrieve IP with: mkqnximage --getip
+# Default Quick Start credentials: root/root or qnxuser/qnxuser
 ```
 
-In Terminal 2, run the automated 7-proof verification harness:
+In Terminal 2, run the automated 7-proof verification harness (override `QNX_SSH_HOST` / `QNX_SSH_PORT=22` if using `mkqnximage --getip`):
 
 ```bash
 source ~/qnx800/qnxsdp-env.sh
