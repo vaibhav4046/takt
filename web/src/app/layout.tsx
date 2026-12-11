@@ -1,41 +1,34 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono, Libre_Caslon_Display } from "next/font/google";
 import "./globals.css";
 import { NavBar } from "@/components/NavBar";
 import { TaktActionProvider } from "@/components/TaktActionContext";
 import { GlobalVoiceBar } from "@/components/GlobalVoiceBar";
 
-const inter = Inter({
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
+const serif = Libre_Caslon_Display({
   subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains",
+  weight: "400",
+  variable: "--font-serif",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Takt (/dev/takt0) — Deterministic AI Inference & Action Guardrail Resource Manager for QNX 8.0",
+  title: "Takt — AI that answers to the kernel · QNX 8.0",
   description:
-    "Microsecond-bounded INT8 inference, capability-scoped shm_create_handle() IPC, OS-enforced guardrails, takt-mcp, and AssemblyAI v3 operator control for QNX OS 8.0.",
+    "Takt runs INT8 AI models as a QNX 8.0 device (/dev/takt0): microsecond inference, kernel-enforced guardrails, crash recovery, and an MCP connector for agents.",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrains.variable}`}>
-      <body className="min-h-screen bg-[#090B0E] text-[#E8EDF5] antialiased selection:bg-[#06B6D4]/25">
+    <html lang="en" className={`${inter.variable} ${jetbrains.variable} ${serif.variable}`}>
+      <body className="min-h-screen bg-black text-white antialiased selection:bg-[#CCFF00]/30">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-[#06B6D4] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-[#090B0E]"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-[#CCFF00] focus:px-4 focus:py-2 focus:text-xs focus:text-black"
         >
-          Skip to main content
+          Skip to content
         </a>
         <TaktActionProvider>
           <NavBar />

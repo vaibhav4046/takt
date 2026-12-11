@@ -667,7 +667,7 @@ export function TaktActionProvider({ children }: { children: React.ReactNode }) 
         <div
           role="status"
           aria-live="polite"
-          className="fixed right-4 top-20 z-50 rounded-[8px] border border-[#06B6D4]/50 bg-[#11151B]/95 px-4 py-2 font-mono text-xs text-[#E8EDF5] shadow-lg"
+          className="fixed right-4 top-20 z-50 rounded-[8px] border border-[#CCFF00]/50 bg-[#0A0A0A]/95 px-4 py-2 font-mono text-xs text-[#E8EDF5] shadow-lg"
         >
           {toastMessage}
         </div>

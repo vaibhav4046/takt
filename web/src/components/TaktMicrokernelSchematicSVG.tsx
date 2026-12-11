@@ -85,10 +85,10 @@ export function TaktMicrokernelSchematicSVG({
     <div className="panel p-4 sm:p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
         <span className="text-[#94A3B8]">MICROKERNEL ARCHITECTURE · CLICK BLOCK TO INSPECT</span>
-        <span className="text-[#06B6D4]">procnto-smp-instr</span>
+        <span className="text-[#CCFF00]">procnto-smp-instr</span>
       </div>
 
-      <div className="w-full overflow-hidden rounded-[8px] border border-[#222833] bg-[#0B0E14] p-2 sm:p-3">
+      <div className="w-full overflow-hidden rounded-[8px] border border-[#262626] bg-[#0B0E14] p-2 sm:p-3">
         <svg
           viewBox="0 0 920 340"
           className="h-auto w-full select-none"
@@ -97,7 +97,7 @@ export function TaktMicrokernelSchematicSVG({
         >
           <defs>
             <marker id="vecArrowCyan" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
-              <path d="M0,0.8 L6.5,3.5 L0,6.2 Z" fill="#06B6D4" />
+              <path d="M0,0.8 L6.5,3.5 L0,6.2 Z" fill="#CCFF00" />
             </marker>
             <marker id="vecArrowEmerald" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
               <path d="M0,0.8 L6.5,3.5 L0,6.2 Z" fill="#10B981" />
@@ -111,7 +111,7 @@ export function TaktMicrokernelSchematicSVG({
           <text x="20" y="48" fill="#64748B" fontSize="10" fontFamily="monospace" fontWeight="600">
             USER SPACE
           </text>
-          <text x="20" y="156" fill="#06B6D4" fontSize="10" fontFamily="monospace" fontWeight="600">
+          <text x="20" y="156" fill="#CCFF00" fontSize="10" fontFamily="monospace" fontWeight="600">
             QNX KERNEL
           </text>
           <text x="20" y="274" fill="#10B981" fontSize="10" fontFamily="monospace" fontWeight="600">
@@ -136,14 +136,14 @@ export function TaktMicrokernelSchematicSVG({
           />
           <path
             d="M520 176 L520 202 L265 202 L265 224"
-            stroke={isSelected("qnx_ipc_shm") || isSelected("amc_gate") ? "#06B6D4" : "#475569"}
+            stroke={isSelected("qnx_ipc_shm") || isSelected("amc_gate") ? "#CCFF00" : "#475569"}
             strokeWidth="1.8"
             fill="none"
             markerEnd="url(#vecArrowCyan)"
           />
           <path
             d="M385 270 L415 270"
-            stroke={isSelected("amc_gate") || isSelected("int8_arena") ? "#06B6D4" : "#475569"}
+            stroke={isSelected("amc_gate") || isSelected("int8_arena") ? "#CCFF00" : "#475569"}
             strokeWidth="1.8"
             fill="none"
             markerEnd="url(#vecArrowCyan)"
@@ -164,8 +164,8 @@ export function TaktMicrokernelSchematicSVG({
               width="350"
               height="52"
               rx="6"
-              fill="#090B0E"
-              stroke={isSelected("safety_client") ? "#10B981" : "#222833"}
+              fill="#000000"
+              stroke={isSelected("safety_client") ? "#10B981" : "#262626"}
               strokeWidth={isSelected("safety_client") ? "2" : "1"}
             />
             <text x="168" y="45" fill="#E8EDF5" fontSize="12.5" fontWeight="600">
@@ -183,8 +183,8 @@ export function TaktMicrokernelSchematicSVG({
               width="350"
               height="52"
               rx="6"
-              fill="#090B0E"
-              stroke={isSelected("agent_client") ? "#F59E0B" : "#222833"}
+              fill="#000000"
+              stroke={isSelected("agent_client") ? "#F59E0B" : "#262626"}
               strokeWidth={isSelected("agent_client") ? "2" : "1"}
             />
             <text x="558" y="45" fill="#E8EDF5" fontSize="12.5" fontWeight="600">
@@ -203,14 +203,14 @@ export function TaktMicrokernelSchematicSVG({
               width="740"
               height="50"
               rx="6"
-              fill="#090B0E"
-              stroke={isSelected("qnx_ipc_shm") ? "#06B6D4" : "#2D3748"}
+              fill="#000000"
+              stroke={isSelected("qnx_ipc_shm") ? "#CCFF00" : "#2D3748"}
               strokeWidth={isSelected("qnx_ipc_shm") ? "2" : "1"}
             />
             <text x="520" y="148" textAnchor="middle" fill="#E8EDF5" fontSize="12.5" fontWeight="600">
               MsgSend() Priority Inheritance · ConnectClientInfoExt() · shm_create_handle()
             </text>
-            <text x="520" y="165" textAnchor="middle" fill="#06B6D4" fontSize="10.5" fontFamily="monospace">
+            <text x="520" y="165" textAnchor="middle" fill="#CCFF00" fontSize="10.5" fontFamily="monospace">
               Kernel-verified UID/PID · EACCES / EPERM enforcement
             </text>
           </g>
@@ -223,8 +223,8 @@ export function TaktMicrokernelSchematicSVG({
               width="235"
               height="88"
               rx="6"
-              fill="#090B0E"
-              stroke={isSelected("amc_gate") ? "#06B6D4" : "#222833"}
+              fill="#000000"
+              stroke={isSelected("amc_gate") ? "#CCFF00" : "#262626"}
               strokeWidth={isSelected("amc_gate") ? "2" : "1"}
             />
             <text x="166" y="254" fill="#E8EDF5" fontSize="12.5" fontWeight="600">
@@ -233,7 +233,7 @@ export function TaktMicrokernelSchematicSVG({
             <text x="166" y="276" fill="#94A3B8" fontSize="10.5" fontFamily="monospace">
               HI / LO mode switcher
             </text>
-            <text x="166" y="295" fill="#06B6D4" fontSize="10.5" fontFamily="monospace">
+            <text x="166" y="295" fill="#CCFF00" fontSize="10.5" fontFamily="monospace">
               Blanco RTNS slack gate
             </text>
           </g>
@@ -245,8 +245,8 @@ export function TaktMicrokernelSchematicSVG({
               width="220"
               height="88"
               rx="6"
-              fill="#090B0E"
-              stroke={isSelected("int8_arena") ? "#10B981" : "#222833"}
+              fill="#000000"
+              stroke={isSelected("int8_arena") ? "#10B981" : "#262626"}
               strokeWidth={isSelected("int8_arena") ? "2" : "1"}
             />
             <text x="431" y="254" fill="#E8EDF5" fontSize="12.5" fontWeight="600">
@@ -267,8 +267,8 @@ export function TaktMicrokernelSchematicSVG({
               width="225"
               height="88"
               rx="6"
-              fill="#090B0E"
-              stroke={isSelected("safety_core") ? "#10B981" : "#222833"}
+              fill="#000000"
+              stroke={isSelected("safety_core") ? "#10B981" : "#262626"}
               strokeWidth={isSelected("safety_core") ? "2" : "1"}
             />
             <text x="681" y="254" fill="#E8EDF5" fontSize="12.5" fontWeight="600">
@@ -285,9 +285,9 @@ export function TaktMicrokernelSchematicSVG({
       </div>
 
       {/* Selected Block 1-Line Inspector */}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-[#222833] bg-[#090B0E] px-4 py-3 font-mono text-xs">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-[#262626] bg-[#000000] px-4 py-3 font-mono text-xs">
         <span className="text-[#E8EDF5]">
-          <strong className="text-[#06B6D4]">{activeNode.label}</strong> ({activeNode.sourceRef})
+          <strong className="text-[#CCFF00]">{activeNode.label}</strong> ({activeNode.sourceRef})
         </span>
         <span className="text-[#10B981]">{activeNode.evidence}</span>
       </div>

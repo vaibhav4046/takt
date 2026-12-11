@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --bg-obsidian: #090b0e;
-  --bg-panel: #11151b;
-  --border-subtle: #222833;
+  --bg-obsidian: #000000;
+  --bg-panel: #0A0A0A;
+  --border-subtle: #262626;
   --text-primary: #e8edf5;
   --text-muted: #94a3b8;
-  --accent-cyan: #06b6d4;
+  --accent-cyan: #CCFF00;
   --accent-emerald: #10b981;
   --accent-amber: #f59e0b;
   --accent-crimson: #ef4444;
@@ -27,6 +27,42 @@ pre,
 .font-mono {
   font-family: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
+
+.serif {
+  font-family: var(--font-serif), "Libre Caslon Display", Georgia, serif;
+  font-weight: 400;
+}
+
+/* Full-bleed section inside the centered main container */
+.bleed {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 32px;
+  border-radius: 36px;
+  border: 1px solid #ccff00;
+  background: #ccff00;
+  color: #110e08;
+  font-size: 16px;
+  letter-spacing: -0.0156em;
+  transition: opacity 200ms ease-out;
+  white-space: nowrap;
+}
+.cta:hover { opacity: 0.85; }
+.cta-ghost { background: transparent; color: #ccff00; }
+.cta-ink { background: #110e08; border-color: #110e08; color: #fff; }
+
+@keyframes takt-blink { 50% { opacity: 0; } }
+.caret { animation: takt-blink 1s step-end infinite; }
+
+@keyframes takt-flow { to { stroke-dashoffset: -400; } }
+.flow { stroke-dasharray: 6 14; animation: takt-flow 8s linear infinite; }
 
 .panel {
   background-color: var(--bg-panel);

@@ -38,12 +38,12 @@ export function ClockCyclesOscilloscopeSVG({
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <svg viewBox="0 0 460 156" className="h-auto w-full rounded border border-[#222833] bg-[#0B0E14]">
+        <svg viewBox="0 0 460 156" className="h-auto w-full rounded border border-[#262626] bg-[#0B0E14]">
           <text x="18" y="32" fill="#E8EDF5" fontSize="11" fontFamily="monospace">
             Bare INT8 Compute (Proof 2)
           </text>
-          <rect x="18" y="40" width="12" height="10" rx="2" fill="#06B6D4" />
-          <text x="38" y="49" fill="#06B6D4" fontSize="11" fontFamily="monospace" fontWeight="700">
+          <rect x="18" y="40" width="12" height="10" rx="2" fill="#CCFF00" />
+          <text x="38" y="49" fill="#CCFF00" fontSize="11" fontFamily="monospace" fontWeight="700">
             {bareP50} ns (0.74 us) p50 · {bareP99} ns p99
           </text>
 
@@ -64,14 +64,14 @@ export function ClockCyclesOscilloscopeSVG({
           </text>
         </svg>
 
-        <svg viewBox="0 0 560 156" className="h-auto w-full rounded border border-[#222833] bg-[#0B0E14]">
+        <svg viewBox="0 0 560 156" className="h-auto w-full rounded border border-[#262626] bg-[#0B0E14]">
           <text x="44" y="22" fill="#94A3B8" fontSize="10" fontFamily="monospace">
             200 HZ IPC TRACE (us) · 500 us DEADLINE
           </text>
 
           <line x1="36" y1="44" x2="540" y2="44" stroke="#1E2530" strokeDasharray="3 3" />
           <line x1="36" y1="90" x2="540" y2="90" stroke="#1E2530" strokeDasharray="3 3" />
-          <line x1="36" y1="136" x2="540" y2="136" stroke="#222833" />
+          <line x1="36" y1="136" x2="540" y2="136" stroke="#262626" />
 
           <text x="12" y="48" fill="#64748B" fontSize="9" fontFamily="monospace">
             80
@@ -99,7 +99,7 @@ export function ClockCyclesOscilloscopeSVG({
                 cx={cx}
                 cy={cy}
                 r={v > 50 ? "3.8" : "2.6"}
-                fill={v > 50 ? "#F59E0B" : "#06B6D4"}
+                fill={v > 50 ? "#F59E0B" : "#CCFF00"}
               />
             );
           })}

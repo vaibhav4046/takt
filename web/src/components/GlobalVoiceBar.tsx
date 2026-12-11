@@ -28,7 +28,7 @@ export function GlobalVoiceBar() {
     voiceState === "LISTENING"
       ? "#10B981"
       : voiceState === "SPEAKING"
-      ? "#06B6D4"
+      ? "#CCFF00"
       : voiceState === "BARGE_IN" || voiceState === "THINKING"
       ? "#F59E0B"
       : voiceState === "ERROR"
@@ -48,7 +48,7 @@ export function GlobalVoiceBar() {
       className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2"
     >
       {showPanel && (
-        <div className="w-[min(360px,calc(100vw-32px))] rounded-[10px] border border-[#222833] bg-[#090B0E]/95 p-3.5 shadow-2xl backdrop-blur-md">
+        <div className="w-[min(360px,calc(100vw-32px))] rounded-[10px] border border-[#262626] bg-[#000000]/95 p-3.5 shadow-2xl backdrop-blur-md">
           <div className="flex items-center justify-between gap-2">
             <span className="font-mono text-[10px] tracking-wider text-[#94A3B8]">
               NON-RT VOICE PLANE
@@ -97,7 +97,7 @@ export function GlobalVoiceBar() {
                 <button
                   type="button"
                   onClick={toggleMute}
-                  className="rounded border border-[#222833] bg-[#11151B] px-2.5 py-1 font-mono text-[11px] text-[#E8EDF5] hover:border-[#06B6D4]"
+                  className="rounded border border-[#262626] bg-[#0A0A0A] px-2.5 py-1 font-mono text-[11px] text-[#E8EDF5] hover:border-[#CCFF00]"
                 >
                   {muted ? "Unmute" : "Mute"}
                 </button>
@@ -113,7 +113,7 @@ export function GlobalVoiceBar() {
               <button
                 type="button"
                 onClick={startSession}
-                className="w-full rounded border border-[#06B6D4]/70 bg-[#06B6D4]/20 px-3 py-1.5 font-mono text-xs font-semibold text-[#E8EDF5] hover:bg-[#06B6D4]/30"
+                className="w-full rounded border border-[#CCFF00]/70 bg-[#CCFF00]/20 px-3 py-1.5 font-mono text-xs font-semibold text-[#E8EDF5] hover:bg-[#CCFF00]/30"
               >
                 Start AssemblyAI v3 Mic
               </button>
@@ -135,11 +135,11 @@ export function GlobalVoiceBar() {
               onChange={(e) => setTyped(e.target.value)}
               placeholder="Command..."
               aria-label="Run voice or text command"
-              className="min-w-0 flex-1 rounded border border-[#222833] bg-[#11151B] px-2.5 py-1 font-mono text-xs text-[#E8EDF5] placeholder-[#64748B]"
+              className="min-w-0 flex-1 rounded border border-[#262626] bg-[#0A0A0A] px-2.5 py-1 font-mono text-xs text-[#E8EDF5] placeholder-[#64748B]"
             />
             <button
               type="submit"
-              className="shrink-0 rounded border border-[#222833] bg-[#11151B] px-2.5 py-1 font-mono text-xs text-[#06B6D4] hover:border-[#06B6D4]"
+              className="shrink-0 rounded border border-[#262626] bg-[#0A0A0A] px-2.5 py-1 font-mono text-xs text-[#CCFF00] hover:border-[#CCFF00]"
             >
               Run
             </button>
@@ -151,7 +151,7 @@ export function GlobalVoiceBar() {
                 key={cmd}
                 type="button"
                 onClick={() => submitTypedCommand(cmd)}
-                className="rounded border border-[#222833] bg-[#11151B] px-2 py-0.5 font-mono text-[10px] text-[#94A3B8] hover:border-[#06B6D4] hover:text-[#E8EDF5]"
+                className="rounded border border-[#262626] bg-[#0A0A0A] px-2 py-0.5 font-mono text-[10px] text-[#94A3B8] hover:border-[#CCFF00] hover:text-[#E8EDF5]"
               >
                 {cmd}
               </button>
@@ -165,7 +165,7 @@ export function GlobalVoiceBar() {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={showPanel}
-        className="inline-flex items-center gap-2 rounded-full border border-[#222833] bg-[#11151B]/95 px-3.5 py-2 font-mono text-xs text-[#E8EDF5] shadow-lg backdrop-blur-md transition-colors hover:border-[#06B6D4]"
+        className="inline-flex items-center gap-2 rounded-full border border-[#262626] bg-[#0A0A0A]/95 px-3.5 py-2 font-mono text-xs text-[#E8EDF5] shadow-lg backdrop-blur-md transition-colors hover:border-[#CCFF00]"
       >
         <span
           className="h-2 w-2 rounded-full"

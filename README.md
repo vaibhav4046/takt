@@ -4,7 +4,7 @@
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-06B6D4.svg)](LICENSE)
 [![Target: QNX OS 8.0](https://img.shields.io/badge/Target-QNX%20OS%208.0%20(x86__64%20%7C%20aarch64le)-10B981.svg)](#build--run-on-qnx-os-80)
-[![Zero Hot-Path Malloc](https://img.shields.io/badge/Hot--Path%20Heap%20Allocs-0%20Verified-10B981.svg)](#verified-host-evidence)
+[![Zero Hot-Path Malloc](https://img.shields.io/badge/Hot--Path%20Heap%20Allocs-0%20Verified-10B981.svg)](#verified-live-qnx-os-80-qemu-results-all-7-proofs-passed)
 
 ---
 

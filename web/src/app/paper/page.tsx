@@ -43,13 +43,13 @@ export default function PaperPage() {
     <article className="mx-auto max-w-[960px] space-y-6">
       <header className="panel p-6 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <span className="font-mono text-xs uppercase tracking-wider text-[#06B6D4]">
+          <span className="font-mono text-xs uppercase tracking-wider text-[#CCFF00]">
             Technical Whitepaper · QNX OS 8.0
           </span>
           <a
             href="/whitepaper.tex"
             download
-            className="rounded border border-[#06B6D4] bg-[#06B6D4]/20 px-4 py-1.5 font-mono text-xs font-semibold text-[#E8EDF5] hover:bg-[#06B6D4]/30"
+            className="rounded border border-[#CCFF00] bg-[#CCFF00]/20 px-4 py-1.5 font-mono text-xs font-semibold text-[#E8EDF5] hover:bg-[#CCFF00]/30"
           >
             Download LaTeX (.tex)
           </a>
@@ -64,8 +64,8 @@ export default function PaperPage() {
       </header>
 
       <section className="panel grid gap-4 p-6 sm:grid-cols-2">
-        <div className="rounded border border-[#222833] bg-[#090B0E] p-4">
-          <div className="font-mono text-xs font-semibold text-[#06B6D4]">Integer-Only Compute</div>
+        <div className="rounded border border-[#262626] bg-[#000000] p-4">
+          <div className="font-mono text-xs font-semibold text-[#CCFF00]">Integer-Only Compute</div>
           <div className="mt-2 font-mono text-sm text-[#E8EDF5]">
             accₒ = bₒ + Σ (xₖ − Zₓ)·wₒ,ₖ
           </div>
@@ -73,7 +73,7 @@ export default function PaperPage() {
             yₒ = clamp(Zᵧ + RDBPOT(SRDHM(accₒ, M₀), n))
           </div>
         </div>
-        <div className="rounded border border-[#222833] bg-[#090B0E] p-4">
+        <div className="rounded border border-[#262626] bg-[#000000] p-4">
           <div className="font-mono text-xs font-semibold text-[#10B981]">Runtime Action Safety</div>
           <div className="mt-2 font-mono text-sm text-[#E8EDF5]">
             G_rob(aₜ) = 𝟙[qₜ(aₜ) ≤ 0],  ãₜ = Π(aₜ)
@@ -88,10 +88,10 @@ export default function PaperPage() {
         <h2 className="mb-3 font-mono text-sm font-semibold text-[#E8EDF5]">
           Verified QNX OS 8.0 Benchmarks ({VERIFIED_HOST_EVIDENCE.environment})
         </h2>
-        <div className="overflow-x-auto rounded border border-[#222833] bg-[#090B0E] p-4">
+        <div className="overflow-x-auto rounded border border-[#262626] bg-[#000000] p-4">
           <table className="w-full border-collapse font-mono text-xs">
             <thead>
-              <tr className="border-b border-[#222833] text-left text-[#94A3B8]">
+              <tr className="border-b border-[#262626] text-left text-[#94A3B8]">
                 <th className="py-2 pr-4">Layer</th>
                 <th className="py-2 pr-4">Size / Path</th>
                 <th className="py-2 pr-4">p50</th>
@@ -99,14 +99,14 @@ export default function PaperPage() {
                 <th className="py-2">Outcome</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#222833]/60 text-[#E8EDF5]">
+            <tbody className="divide-y divide-[#262626]/60 text-[#E8EDF5]">
               {models.map((m) => (
                 <tr key={m.model}>
                   <td className="py-2 pr-4 font-semibold">{m.model} (bare compute)</td>
                   <td className="py-2 pr-4">
                     {m.taktBytes.toLocaleString("en-US")} B ({m.arenaBytes} B)
                   </td>
-                  <td className="py-2 pr-4 text-[#06B6D4]">{m.p50Ns} ns</td>
+                  <td className="py-2 pr-4 text-[#CCFF00]">{m.p50Ns} ns</td>
                   <td className="py-2 pr-4">{m.p99Ns} ns</td>
                   <td className="py-2 text-[#10B981]">0-diff INT32</td>
                 </tr>
@@ -137,7 +137,7 @@ export default function PaperPage() {
                 <td className="py-2 pr-4 text-[#10B981]">
                   {qnxTargetMetrics.preemptionInternalComparison.phaseBHiIsolated.p99Us} us
                 </td>
-                <td className="py-2 text-[#06B6D4]">
+                <td className="py-2 text-[#CCFF00]">
                   {qnxTargetMetrics.preemptionInternalComparison.phaseBHiIsolated.agentShed.toLocaleString(
                     "en-US"
                   )}{" "}
@@ -151,10 +151,10 @@ export default function PaperPage() {
 
       <section className="panel p-6">
         <h2 className="mb-3 font-mono text-sm font-semibold text-[#E8EDF5]">References</h2>
-        <div className="divide-y divide-[#222833] text-xs">
+        <div className="divide-y divide-[#262626] text-xs">
           {REFERENCES.map((ref) => (
             <div key={ref.id} className="py-2.5 text-[#E8EDF5]">
-              <span className="mr-2 font-mono text-[#06B6D4]">{ref.id}</span>
+              <span className="mr-2 font-mono text-[#CCFF00]">{ref.id}</span>
               {ref.citation}
             </div>
           ))}
