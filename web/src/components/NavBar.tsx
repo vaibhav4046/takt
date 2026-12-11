@@ -64,6 +64,25 @@ export function NavBar() {
           </Link>
         </div>
       </nav>
+
+      <div className="flex items-center justify-around border-b border-[#262626] bg-black px-4 py-2 md:hidden">
+        {NAV_LINKS.map((item) => {
+          const active = pathname === item.href;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className={`text-xs transition-colors ${
+                active ? "font-semibold text-[#CCFF00]" : "text-white/75 hover:text-[#CCFF00]"
+              }`}
+            >
+              {item.label}
+            </Link>
+          );
+        })}
+      </div>
+
       {pathname === "/" && (
         <Link
           href="/#proof"
